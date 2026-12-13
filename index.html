@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>سیستم مدیریت آموزشگاه زبان</title>
+
+    <link rel="stylesheet" href="CSS/style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <!-- Sidebar -->
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="#" class="active">داشبورد</a>
+          <a href="#">زبان‌آموزان</a>
+          <a href="#">اساتید</a>
+          <a href="#">دوره‌ها و کلاس‌ها</a>
+          <a href="#">برنامه کلاسی</a>
+          <a href="#">حضور و غیاب</a>
+          <a href="#">نمرات و کارنامه</a>
+          <a href="#">امور مالی</a>
+          <a href="#">اطلاع‌رسانی</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>نسخه آزمایشی سیستم</span>
+        </div>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header -->
+        <header class="topbar">
+          <div class="page-title">
+            <h1>داشبورد</h1>
+            <p>به پنل مدیریت آموزشگاه خوش آمدید.</p>
+          </div>
+
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>مدیر آموزشگاه</h4>
+              <span>مدیر سیستم</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- Statistics -->
+        <section class="stats">
+          <div class="stat-card">
+            <span>تعداد زبان‌آموزان</span>
+            <h2>۲۴۸</h2>
+            <small>زبان‌آموز ثبت‌شده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>تعداد اساتید</span>
+            <h2>۱۸</h2>
+            <small>استاد فعال</small>
+          </div>
+
+          <div class="stat-card">
+            <span>کلاس‌های فعال</span>
+            <h2>۳۲</h2>
+            <small>در حال برگزاری</small>
+          </div>
+
+          <div class="stat-card">
+            <span>پرداخت‌های معوق</span>
+            <h2>۱۲</h2>
+            <small>نیازمند پیگیری</small>
+          </div>
+        </section>
+
+        <!-- Recent Activities -->
+        <section class="content-section">
+          <div class="section-header">
+            <h2>آخرین زبان‌آموزان ثبت‌شده</h2>
+            <button class="primary-btn" id="openStudentForm">
+              + ثبت زبان‌آموز جدید
+            </button>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره پرونده</th>
+                  <th>نام زبان‌آموز</th>
+                  <th>سطح</th>
+                  <th>شماره تماس</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentsTableBody">
+                <tr>
+                  <td>1001</td>
+                  <td>سارا محمدی</td>
+                  <td>Intermediate</td>
+                  <td>09120000001</td>
+                  <td><span class="status active-status">فعال</span></td>
+                </tr>
+
+                <tr>
+                  <td>1002</td>
+                  <td>علی رضایی</td>
+                  <td>Elementary</td>
+                  <td>09120000002</td>
+                  <td><span class="status active-status">فعال</span></td>
+                </tr>
+
+                <tr>
+                  <td>1003</td>
+                  <td>نگار احمدی</td>
+                  <td>Advanced</td>
+                  <td>09120000003</td>
+                  <td>
+                    <span class="status pending-status"
+                      >در انتظار تعیین سطح</span
+                    >
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Classes -->
+        <section class="content-section">
+          <div class="section-header">
+            <h2>کلاس‌های امروز</h2>
+            <a href="#">مشاهده همه</a>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام دوره</th>
+                  <th>استاد</th>
+                  <th>ساعت</th>
+                  <th>ظرفیت</th>
+                </tr>
+              </thead>
+
+              <tbody>
+                <tr>
+                  <td>English B1</td>
+                  <td>مریم کریمی</td>
+                  <td>۱۰:۰۰ تا ۱۲:۰۰</td>
+                  <td>۱۲ از ۱۵</td>
+                </tr>
+
+                <tr>
+                  <td>English A2</td>
+                  <td>رضا حیدری</td>
+                  <td>۱۴:۰۰ تا ۱۶:۰۰</td>
+                  <td>۱۰ از ۱۲</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Student Registration Modal -->
+        <div class="modal" id="studentModal">
+          <div class="modal-content">
+            <div class="modal-header">
+              <h2>ثبت زبان‌آموز جدید</h2>
+              <button type="button" class="close-btn" id="closeStudentForm">
+                &times;
+              </button>
+            </div>
+
+            <form id="studentForm">
+              <div class="form-group">
+                <label for="studentName">نام و نام خانوادگی</label>
+                <input
+                  type="text"
+                  id="studentName"
+                  required
+                  placeholder="نام کامل زبان‌آموز"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="nationalId">کد ملی</label>
+                <input
+                  type="text"
+                  id="nationalId"
+                  required
+                  maxlength="10"
+                  inputmode="numeric"
+                  placeholder="۱۰ رقم کد ملی"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="studentPhone">شماره موبایل</label>
+                <input
+                  type="tel"
+                  id="studentPhone"
+                  required
+                  placeholder="0912xxxxxxx"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="studentPhoto">تصویر زبان‌آموز</label>
+                <input
+                  type="file"
+                  id="studentPhoto"
+                  accept="image/*"
+                  required
+                />
+              </div>
+
+              <div class="form-actions">
+                <button type="button" class="cancel-btn" id="cancelStudentForm">
+                  انصراف
+                </button>
+
+                <button type="submit" class="primary-btn">ثبت اطلاعات</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <script src="JS/app.js"></script>
+  </body>
+</html>
