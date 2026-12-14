@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ثبت‌نام در کلاس | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html" class="active">ثبت‌نام در کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>ثبت‌نام در کلاس</h1>
+            <p>مدیریت ثبت‌نام زبان‌آموزان در دوره‌ها و کلاس‌ها</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>واحد آموزش</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل ثبت‌نام‌ها</span>
+            <h2 id="totalEnrollments">۰</h2>
+            <small>ثبت‌نام‌های انجام‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>کلاس‌های دارای ظرفیت</span>
+            <h2 id="availableClasses">۰</h2>
+            <small>کلاس‌های فعال</small>
+          </div>
+          <div class="stat-card">
+            <span>ظرفیت باقی‌مانده</span>
+            <h2 id="remainingSeats">۰</h2>
+            <small>صندلی خالی کلاس‌ها</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت‌نام زبان‌آموز جدید</h2>
+          </div>
+
+          <form id="enrollmentForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="enrollmentStudent">انتخاب زبان‌آموز</label>
+                <select id="enrollmentStudent" required>
+                  <option value="">انتخاب زبان‌آموز</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="enrollmentCourse">انتخاب کلاس</label>
+                <select id="enrollmentCourse" required disabled>
+                  <option value="">ابتدا زبان‌آموز را انتخاب کنید</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="enrollmentInfo" class="enrollment-info">
+              ابتدا زبان‌آموز را انتخاب کن تا کلاس‌های مناسب نمایش داده شوند.
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت‌نام در کلاس</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>فهرست ثبت‌نام‌ها</h2>
+            <input
+              type="text"
+              id="enrollmentSearch"
+              placeholder="جست‌وجوی زبان‌آموز یا کلاس"
+            />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره پرونده</th>
+                  <th>نام زبان‌آموز</th>
+                  <th>نام کلاس</th>
+                  <th>سطح</th>
+                  <th>استاد</th>
+                  <th>تاریخ ثبت‌نام</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="enrollmentsTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyEnrollments" class="empty-message">
+            هنوز ثبت‌نامی انجام نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/enrollments.js"></script>
+  </body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مدیریت زبان‌آموزان | Lingua</title>
+
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html" class="active">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>نسخه آزمایشی سیستم</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>مدیریت زبان‌آموزان</h1>
+            <p>مشاهده، جست‌وجو و مدیریت پرونده‌ها</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="current-date" id="currentDate"></div>
+            <div class="user-info">
+              <div class="user-avatar">م</div>
+              <div>
+                <h4>مدیر آموزشگاه</h4>
+                <span>مدیر سیستم</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل زبان‌آموزان</span>
+            <h2 id="totalStudents">۰</h2>
+            <small>تمام پرونده‌های ثبت‌شده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>در انتظار تعیین سطح</span>
+            <h2 id="pendingStudents">۰</h2>
+            <small>نیازمند بررسی آموزشی</small>
+          </div>
+
+          <div class="stat-card">
+            <span>تعیین سطح شده</span>
+            <h2 id="placedStudents">۰</h2>
+            <small>دارای سطح آموزشی</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>فهرست زبان‌آموزان</h2>
+              <p class="section-description">اطلاعات ثبت‌شده در سیستم</p>
+            </div>
+
+            <button class="primary-btn" id="newStudentBtn">
+              + ثبت زبان‌آموز جدید
+            </button>
+          </div>
+
+          <div class="student-filters">
+            <input
+              type="search"
+              id="studentSearch"
+              placeholder="جست‌وجو با نام، کد ملی یا شماره پرونده..."
+            />
+
+            <select id="statusFilter">
+              <option value="all">همه وضعیت‌ها</option>
+              <option value="pending">در انتظار تعیین سطح</option>
+              <option value="placed">تعیین سطح شده</option>
+            </select>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره پرونده</th>
+                  <th>نام و نام خانوادگی</th>
+                  <th>کد ملی</th>
+                  <th>شماره تماس</th>
+                  <th>سطح</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+
+              <tbody id="studentsList"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyMessage" class="empty-message">
+            هنوز زبان‌آموزی ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/students-list.js"></script>
+  </body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>برنامه کلاسی | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام در کلاس</a>
+          <a href="schedule.html" class="active">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>برنامه کلاسی</h1>
+            <p>مشاهده زمان‌بندی کلاس‌ها و برنامه هفتگی آموزشگاه</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>واحد آموزش</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل کلاس‌ها</span>
+            <h2 id="scheduleTotal">۰</h2>
+            <small>کلاس‌های تعریف‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>کلاس‌های فعال</span>
+            <h2 id="scheduleActive">۰</h2>
+            <small>کلاس‌های در حال برگزاری</small>
+          </div>
+          <div class="stat-card">
+            <span>تعداد اساتید</span>
+            <h2 id="scheduleTeachers">۰</h2>
+            <small>اساتید دارای کلاس</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>برنامه هفتگی کلاس‌ها</h2>
+              <p class="section-description">
+                اطلاعات این جدول از بخش دوره‌ها و کلاس‌ها دریافت می‌شود.
+              </p>
+            </div>
+          </div>
+
+          <div class="schedule-filters">
+            <input
+              type="text"
+              id="scheduleSearch"
+              placeholder="جست‌وجوی نام کلاس یا استاد"
+            />
+
+            <select id="scheduleDay">
+              <option value="all">همه روزها</option>
+              <option value="شنبه">شنبه</option>
+              <option value="یکشنبه">یکشنبه</option>
+              <option value="دوشنبه">دوشنبه</option>
+              <option value="سه‌شنبه">سه‌شنبه</option>
+              <option value="چهارشنبه">چهارشنبه</option>
+              <option value="پنجشنبه">پنجشنبه</option>
+              <option value="جمعه">جمعه</option>
+            </select>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>روز</th>
+                  <th>ساعت شروع</th>
+                  <th>ساعت پایان</th>
+                  <th>نام کلاس</th>
+                  <th>سطح</th>
+                  <th>استاد</th>
+                  <th>شماره کلاس</th>
+                  <th>ظرفیت</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="scheduleTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptySchedule" class="empty-message">
+            هنوز کلاسی تعریف نشده است. ابتدا از بخش دوره‌ها و کلاس‌ها کلاس جدید
+            ایجاد کن.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/schedule.js"></script>
+  </body>
+</html>

@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>امور مالی | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html" class="active">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>امور مالی</h1>
+            <p>مدیریت شهریه، پرداخت‌ها و اقساط زبان‌آموزان</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>واحد مالی</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>مجموع شهریه‌ها</span>
+            <h2 id="totalTuition">۰</h2>
+            <small>مجموع مبالغ ثبت‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>مجموع دریافتی</span>
+            <h2 id="totalPaid">۰</h2>
+            <small>مبالغ پرداخت‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>مانده بدهی</span>
+            <h2 id="totalDebt">۰</h2>
+            <small>مبالغ پرداخت‌نشده</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت شهریه برای زبان‌آموز</h2>
+          </div>
+
+          <form id="tuitionForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tuitionStudent">زبان‌آموز</label>
+                <select id="tuitionStudent" required>
+                  <option value="">انتخاب زبان‌آموز</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="tuitionCourse">کلاس</label>
+                <select id="tuitionCourse" required disabled>
+                  <option value="">ابتدا زبان‌آموز را انتخاب کنید</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="tuitionAmount">مبلغ کل شهریه (تومان)</label>
+                <input type="number" id="tuitionAmount" min="1" required />
+              </div>
+
+              <div class="form-group">
+                <label for="paymentPlan">روش پرداخت</label>
+                <select id="paymentPlan" required>
+                  <option value="full">پرداخت کامل</option>
+                  <option value="installment">پرداخت قسطی</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row" id="installmentFields" style="display: none">
+              <div class="form-group">
+                <label for="installmentCount">تعداد اقساط</label>
+                <input
+                  type="number"
+                  id="installmentCount"
+                  min="2"
+                  max="12"
+                  value="2"
+                />
+              </div>
+              <div class="form-group">
+                <label for="firstPayment">مبلغ پرداخت اولیه (تومان)</label>
+                <input type="number" id="firstPayment" min="0" value="0" />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت شهریه</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت پرداخت</h2>
+          </div>
+
+          <form id="paymentForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="paymentTuition">انتخاب پرونده شهریه</label>
+                <select id="paymentTuition" required>
+                  <option value="">انتخاب پرونده</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="paymentAmount">مبلغ پرداختی (تومان)</label>
+                <input type="number" id="paymentAmount" min="1" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="paymentMethod">روش پرداخت</label>
+                <select id="paymentMethod" required>
+                  <option value="کارت‌خوان">کارت‌خوان</option>
+                  <option value="نقدی">نقدی</option>
+                  <option value="درگاه آنلاین (شبیه‌سازی)">
+                    درگاه آنلاین (شبیه‌سازی)
+                  </option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="paymentDescription">توضیحات</label>
+                <input
+                  type="text"
+                  id="paymentDescription"
+                  placeholder="توضیحات اختیاری"
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت پرداخت</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>وضعیت شهریه زبان‌آموزان</h2>
+            <input
+              type="text"
+              id="financeSearch"
+              placeholder="جست‌وجوی نام یا شماره پرونده"
+            />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>زبان‌آموز</th>
+                  <th>کلاس</th>
+                  <th>شهریه کل</th>
+                  <th>پرداخت‌شده</th>
+                  <th>مانده</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="tuitionTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyTuition" class="empty-message">
+            هنوز پرونده مالی ثبت نشده است.
+          </p>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>تاریخچه تراکنش‌ها</h2>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره پیگیری</th>
+                  <th>زبان‌آموز</th>
+                  <th>مبلغ</th>
+                  <th>روش پرداخت</th>
+                  <th>تاریخ</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTable"></tbody>
+            </table>
+          </div>
+          <p id="emptyPayments" class="empty-message">
+            هنوز پرداختی ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/finance.js"></script>
+  </body>
+</html>

@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>مدیریت دوره‌ها و کلاس‌ها | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html" class="active">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام در کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>نسخه آزمایشی سیستم</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>مدیریت دوره‌ها و کلاس‌ها</h1>
+            <p>تعریف دوره‌های آموزشی و مدیریت ظرفیت کلاس‌ها</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="current-date" id="currentDate"></div>
+            <div class="user-info">
+              <div class="user-avatar">م</div>
+              <div>
+                <h4>مدیر آموزشگاه</h4>
+                <span>مدیر سیستم</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل کلاس‌ها</span>
+            <h2 id="totalClasses">۰</h2>
+            <small>دوره‌های تعریف‌شده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>کلاس‌های فعال</span>
+            <h2 id="activeClasses">۰</h2>
+            <small>در حال ثبت‌نام</small>
+          </div>
+
+          <div class="stat-card">
+            <span>ظرفیت باقی‌مانده</span>
+            <h2 id="remainingSeats">۰</h2>
+            <small>مجموع ظرفیت آزاد</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>تعریف کلاس جدید</h2>
+              <p class="section-description">
+                مشخصات دوره و برنامه زمانی کلاس را وارد کنید.
+              </p>
+            </div>
+          </div>
+
+          <form id="courseForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseName">نام دوره *</label>
+                <input
+                  id="courseName"
+                  type="text"
+                  placeholder="مثلاً English"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="courseLevel">سطح دوره *</label>
+                <select id="courseLevel">
+                  <option value="">انتخاب سطح</option>
+                  <option value="A1">A1</option>
+                  <option value="A2">A2</option>
+                  <option value="B1">B1</option>
+                  <option value="B2">B2</option>
+                  <option value="C1">C1</option>
+                  <option value="C2">C2</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseBook">کتاب مرجع *</label>
+                <input id="courseBook" type="text" placeholder="نام کتاب" />
+              </div>
+
+              <div class="form-group">
+                <label for="courseTeacher">استاد *</label>
+                <select id="courseTeacher" required>
+                  <option value="">انتخاب استاد</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseDay">روز برگزاری *</label>
+                <select id="courseDay">
+                  <option value="">انتخاب روز</option>
+                  <option>شنبه و دوشنبه</option>
+                  <option>یکشنبه و سه‌شنبه</option>
+                  <option>دوشنبه و چهارشنبه</option>
+                  <option>سه‌شنبه و پنجشنبه</option>
+                  <option>شنبه تا چهارشنبه</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="courseTime">ساعت برگزاری *</label>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="courseStart">ساعت شروع *</label>
+                    <input id="courseStart" type="time" required />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="courseEnd">ساعت پایان *</label>
+                    <input id="courseEnd" type="time" required />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="courseCapacity">ظرفیت کلاس *</label>
+                <input id="courseCapacity" type="number" min="1" max="40" />
+              </div>
+
+              <div class="form-group">
+                <label for="courseRoom">شماره کلاس</label>
+                <input id="courseRoom" type="text" placeholder="مثلاً کلاس ۳" />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="courseDescription">توضیحات</label>
+              <textarea id="courseDescription" rows="3"></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="cancel-btn">پاک کردن فرم</button>
+              <button type="submit" class="primary-btn">ثبت کلاس</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>فهرست کلاس‌ها</h2>
+              <p class="section-description">مدیریت کلاس‌های تعریف‌شده</p>
+            </div>
+          </div>
+
+          <div class="student-filters">
+            <input
+              id="courseSearch"
+              type="search"
+              placeholder="جست‌وجوی نام دوره یا استاد"
+            />
+
+            <select id="levelFilter">
+              <option value="all">تمام سطوح</option>
+              <option value="A1">A1</option>
+              <option value="A2">A2</option>
+              <option value="B1">B1</option>
+              <option value="B2">B2</option>
+              <option value="C1">C1</option>
+              <option value="C2">C2</option>
+            </select>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>شماره کلاس</th>
+                  <th>نام دوره</th>
+                  <th>سطح</th>
+                  <th>استاد</th>
+                  <th>روز</th>
+                  <th>ساعت</th>
+                  <th>ظرفیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="coursesTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyCourses" class="empty-message">
+            هنوز کلاسی تعریف نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/courses.js"></script>
+  </body>
+</html>

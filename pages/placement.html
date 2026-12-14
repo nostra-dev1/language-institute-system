@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>تعیین سطح | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html" class="active">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <span>نسخه آزمایشی سیستم</span>
+        </div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>تعیین سطح زبان‌آموزان</h1>
+            <p>ثبت و مدیریت نتایج آزمون تعیین سطح</p>
+          </div>
+
+          <div class="header-actions">
+            <div class="current-date" id="currentDate"></div>
+            <div class="user-info">
+              <div class="user-avatar">م</div>
+              <div>
+                <h4>مدیر آموزشگاه</h4>
+                <span>مدیر سیستم</span>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>در انتظار آزمون</span>
+            <h2 id="waitingCount">۰</h2>
+            <small>زبان‌آموزان تعیین سطح نشده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>آزمون‌های ثبت‌شده</span>
+            <h2 id="examCount">۰</h2>
+            <small>تعداد آزمون‌های انجام‌شده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>سطح‌های تعیین‌شده</span>
+            <h2 id="levelCount">۰</h2>
+            <small>دارای نتیجه نهایی</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>ثبت آزمون تعیین سطح</h2>
+              <p class="section-description">
+                اطلاعات آزمون و نتیجه ارزیابی را وارد کنید.
+              </p>
+            </div>
+          </div>
+
+          <form id="placementForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="placementStudent">انتخاب زبان‌آموز *</label>
+                <select id="placementStudent" required>
+                  <option value="">انتخاب کنید</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="placementDate">تاریخ آزمون *</label>
+                <input type="date" id="placementDate" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="examType">نوع آزمون *</label>
+                <select id="examType" required>
+                  <option value="">انتخاب کنید</option>
+                  <option value="حضوری - کتبی">حضوری - کتبی</option>
+                  <option value="حضوری - شفاهی">حضوری - شفاهی</option>
+                  <option value="آنلاین">آنلاین</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="examScore">نمره آزمون *</label>
+                <input
+                  type="number"
+                  id="examScore"
+                  min="0"
+                  max="100"
+                  placeholder="از ۱۰۰"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="assignedLevel">سطح پیشنهادی *</label>
+                <select id="assignedLevel" required>
+                  <option value="">انتخاب سطح</option>
+                  <option value="A1">A1 - Beginner</option>
+                  <option value="A2">A2 - Elementary</option>
+                  <option value="B1">B1 - Intermediate</option>
+                  <option value="B2">B2 - Upper Intermediate</option>
+                  <option value="C1">C1 - Advanced</option>
+                  <option value="C2">C2 - Proficiency</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="examiner">نام ارزیاب *</label>
+                <input
+                  type="text"
+                  id="examiner"
+                  placeholder="نام مسئول آزمون"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="placementNotes">توضیحات ارزیاب</label>
+              <textarea
+                id="placementNotes"
+                rows="3"
+                placeholder="نقاط قوت، ضعف و توضیحات تکمیلی..."
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="cancel-btn">پاک کردن فرم</button>
+              <button type="submit" class="primary-btn">ثبت نتیجه آزمون</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <div>
+              <h2>سوابق تعیین سطح</h2>
+              <p class="section-description">نتایج آزمون‌های ثبت‌شده</p>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>زبان‌آموز</th>
+                  <th>تاریخ آزمون</th>
+                  <th>نوع آزمون</th>
+                  <th>نمره</th>
+                  <th>سطح</th>
+                  <th>ارزیاب</th>
+                </tr>
+              </thead>
+              <tbody id="placementTable"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/placement.js"></script>
+  </body>
+</html>

@@ -1,0 +1,176 @@
+
+/* =================================
+   LINGUA - DESIGN SYSTEM
+   Modern SaaS / Light / RTL
+================================= */
+
+/* 1. Typography */
+
+@font-face {
+    font-family: "Shabnam";
+    src: url("../assets/fonts/shabnam/shabnam-font-master/dist/Shabnam-Thin.woff2") format("woff2");
+    font-weight: 100;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Shabnam";
+    src: url("../assets/fonts/shabnam/shabnam-font-master/dist/Shabnam-Light.woff2") format("woff2");
+    font-weight: 300;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Shabnam";
+    src: url("../assets/fonts/shabnam/shabnam-font-master/dist/Shabnam.woff2") format("woff2");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Shabnam";
+    src: url("../assets/fonts/shabnam/shabnam-font-master/dist/Shabnam-Medium.woff2") format("woff2");
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Shabnam";
+    src: url("../assets/fonts/shabnam/shabnam-font-master/dist/Shabnam-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* 2. Design Tokens */
+
+:root {
+    /* Typography */
+    --font-primary: "Shabnam", Tahoma, sans-serif;
+    --font-heading: "Shabnam", Tahoma, sans-serif;
+    --font-logo: "Shabnam", Tahoma, sans-serif;
+
+    --font-xs: 11px;
+    --font-sm: 13px;
+    --font-base: 14px;
+    --font-md: 16px;
+    --font-lg: 20px;
+    --font-xl: 24px;
+    --font-2xl: 30px;
+
+    /* Brand Colors */
+    --color-primary: #D00024;
+    --color-primary-hover: #AD001E;
+    --color-primary-light: #FCE8EC;
+
+    /* Background & Surfaces */
+    --color-background: #F5F5F5;
+    --color-surface: #FFFFFF;
+    --color-surface-secondary: #F1F1F1;
+
+    /* Text Colors */
+    --color-text-primary: #171717;
+    --color-text-secondary: #666666;
+    --color-text-muted: #929292;
+
+    /* Status Colors */
+    --color-success: #15966A;
+    --color-success-light: #E8F7F0;
+
+    --color-warning: #D58B22;
+    --color-warning-light: #FFF5E5;
+
+    --color-danger: #D00024;
+    --color-danger-light: #FCE8EC;
+
+    --color-info: #3285D8;
+    --color-info-light: #EAF3FF;
+
+    /* Borders */
+    --color-border: #EAEAEA;
+    --color-border-strong: #D8D8D8;
+
+    /* Spacing */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-8: 32px;
+    --space-10: 40px;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 18px;
+    --radius-full: 999px;
+
+    /* Shadows */
+    --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.035);
+    --shadow-md: 0 6px 20px rgba(0, 0, 0, 0.055);
+    --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.08);
+
+    /* Layout */
+    --sidebar-width: 260px;
+    --header-height: 76px;
+
+    /* Transitions */
+    --transition: 0.2s ease;
+}
+
+/* 3. Global Reset */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: var(--font-primary);
+    font-size: var(--font-base);
+    background-color: var(--color-background);
+    color: var(--color-text-primary);
+    direction: rtl;
+    line-height: 1.7;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+}
+
+.logo h2 {
+    font-family: var(--font-logo);
+}
+
+button,
+input,
+select,
+textarea {
+    font-family: inherit;
+    font-size: inherit;
+}
+
+button {
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+img {
+    max-width: 100%;
+    display: block;
+}

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>اطلاع‌رسانی | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html" class="active">اطلاع‌رسانی</a>
+        </nav>
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>اطلاع‌رسانی</h1>
+            <p>مدیریت اطلاعیه‌ها و پیام‌های آموزشگاه</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>مدیریت آموزشگاه</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل اطلاعیه‌ها</span>
+            <h2 id="totalNotifications">۰</h2>
+            <small>پیام‌های ثبت‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>اطلاعیه‌های زبان‌آموزان</span>
+            <h2 id="studentNotifications">۰</h2>
+            <small>مخاطبان زبان‌آموز</small>
+          </div>
+          <div class="stat-card">
+            <span>اطلاعیه‌های اساتید</span>
+            <h2 id="teacherNotifications">۰</h2>
+            <small>مخاطبان استاد</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ایجاد اطلاعیه جدید</h2>
+          </div>
+
+          <form id="notificationForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notificationTitle">عنوان اطلاعیه</label>
+                <input
+                  type="text"
+                  id="notificationTitle"
+                  required
+                  maxlength="100"
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="notificationAudience">مخاطبان</label>
+                <select id="notificationAudience" required>
+                  <option value="all">همه کاربران</option>
+                  <option value="student">زبان‌آموزان</option>
+                  <option value="teacher">اساتید</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="notificationChannel">روش اطلاع‌رسانی</label>
+                <select id="notificationChannel" required>
+                  <option value="داخل سامانه">داخل سامانه</option>
+                  <option value="SMS (شبیه‌سازی)">پیامک (شبیه‌سازی)</option>
+                  <option value="Email (شبیه‌سازی)">ایمیل (شبیه‌سازی)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="notificationPriority">اولویت</label>
+                <select id="notificationPriority">
+                  <option value="عادی">عادی</option>
+                  <option value="مهم">مهم</option>
+                  <option value="فوری">فوری</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="notificationMessage">متن اطلاعیه</label>
+              <textarea
+                id="notificationMessage"
+                rows="5"
+                required
+                maxlength="1000"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">
+                ثبت و انتشار اطلاعیه
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>تاریخچه اطلاعیه‌ها</h2>
+            <input
+              type="text"
+              id="notificationSearch"
+              placeholder="جست‌وجو در اطلاعیه‌ها"
+            />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>عنوان</th>
+                  <th>مخاطب</th>
+                  <th>روش ارسال</th>
+                  <th>اولویت</th>
+                  <th>تاریخ</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="notificationsTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyNotifications" class="empty-message">
+            هنوز اطلاعیه‌ای ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/notifications.js"></script>
+  </body>
+</html>

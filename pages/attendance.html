@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>حضور و غیاب | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html" class="active">حضور و غیاب</a>
+          <a href="grades.html">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>حضور و غیاب</h1>
+            <p>ثبت و مشاهده وضعیت حضور زبان‌آموزان در جلسات</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>مدیر آموزش</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل رکوردهای حضور و غیاب</span>
+            <h2 id="attendanceCount">۰</h2>
+            <small>تمام جلسات ثبت‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>حضورها</span>
+            <h2 id="presentCount">۰</h2>
+            <small>مجموع حضور زبان‌آموزان</small>
+          </div>
+          <div class="stat-card">
+            <span>غیبت‌ها</span>
+            <h2 id="absentCount">۰</h2>
+            <small>مجموع غیبت‌های ثبت‌شده</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت حضور و غیاب جلسه</h2>
+          </div>
+
+          <form id="attendanceForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="attendanceCourse">انتخاب کلاس</label>
+                <select id="attendanceCourse" required>
+                  <option value="">انتخاب کلاس</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="attendanceDate">تاریخ جلسه</label>
+                <input type="date" id="attendanceDate" required />
+              </div>
+            </div>
+
+            <div class="section-header">
+              <h2>فهرست زبان‌آموزان</h2>
+            </div>
+
+            <div class="table-container">
+              <table>
+                <thead>
+                  <tr>
+                    <th>شماره پرونده</th>
+                    <th>نام زبان‌آموز</th>
+                    <th>وضعیت حضور</th>
+                  </tr>
+                </thead>
+                <tbody id="attendanceStudents">
+                  <tr>
+                    <td colspan="3" class="empty-message">
+                      ابتدا کلاس را انتخاب کنید.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت حضور و غیاب</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>سوابق حضور و غیاب</h2>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>تاریخ</th>
+                  <th>نام کلاس</th>
+                  <th>نام زبان‌آموز</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="attendanceHistory"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyAttendance" class="empty-message">
+            هنوز سابقه‌ای ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/attendance.js"></script>
+  </body>
+</html>

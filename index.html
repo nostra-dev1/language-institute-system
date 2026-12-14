@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>سیستم مدیریت آموزشگاه زبان</title>
-
+    <link rel="stylesheet" href="CSS/design-system.css" />
     <link rel="stylesheet" href="CSS/style.css" />
   </head>
 
@@ -18,15 +18,15 @@
         </div>
 
         <nav class="menu">
-          <a href="#" class="active">داشبورد</a>
-          <a href="#">زبان‌آموزان</a>
-          <a href="#">اساتید</a>
-          <a href="#">دوره‌ها و کلاس‌ها</a>
-          <a href="#">برنامه کلاسی</a>
-          <a href="#">حضور و غیاب</a>
-          <a href="#">نمرات و کارنامه</a>
-          <a href="#">امور مالی</a>
-          <a href="#">اطلاع‌رسانی</a>
+          <a href="index.html" class="active">داشبورد</a>
+          <a href="pages/students.html">زبان‌آموزان</a>
+          <a href="pages/teachers.html">اساتید</a>
+          <a href="pages/courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="pages/schedule.html">برنامه کلاسی</a>
+          <a href="pages/attendance.html">حضور و غیاب</a>
+          <a href="pages/grades.html">نمرات و کارنامه</a>
+          <a href="pages/finance.html">امور مالی</a>
+          <a href="pages/notifications.html">اطلاع‌رسانی</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -37,33 +37,43 @@
       <!-- Main Content -->
       <main class="main-content">
         <!-- Header -->
+
+        <!-- Header -->
         <header class="topbar">
           <div class="page-title">
-            <h1>داشبورد</h1>
-            <p>به پنل مدیریت آموزشگاه خوش آمدید.</p>
+            <h1>داشبورد مدیریت</h1>
+            <p>خلاصه وضعیت آموزشگاه و فعالیت‌های امروز</p>
           </div>
 
-          <div class="user-info">
-            <div class="user-avatar">م</div>
-            <div>
-              <h4>مدیر آموزشگاه</h4>
-              <span>مدیر سیستم</span>
+          <div class="header-actions">
+            <div class="current-date" id="currentDate">
+              در حال بارگذاری تاریخ...
+            </div>
+
+            <div class="user-info">
+              <div class="user-avatar">م</div>
+              <div>
+                <h4>مدیر آموزشگاه</h4>
+                <span>مدیر سیستم</span>
+              </div>
             </div>
           </div>
         </header>
 
         <!-- Statistics -->
+
+        <!-- Statistics -->
         <section class="stats">
           <div class="stat-card">
-            <span>تعداد زبان‌آموزان</span>
+            <span>زبان‌آموزان فعال</span>
             <h2 id="statStudents">۰</h2>
-            <small>زبان‌آموز ثبت‌شده</small>
+            <small>تعداد پرونده‌های ثبت‌شده</small>
           </div>
 
           <div class="stat-card">
-            <span>تعداد اساتید</span>
+            <span>اساتید فعال</span>
             <h2>۱۸</h2>
-            <small>استاد فعال</small>
+            <small>دارای همکاری در ترم جاری</small>
           </div>
 
           <div class="stat-card">
@@ -73,12 +83,55 @@
           </div>
 
           <div class="stat-card">
-            <span>پرداخت‌های معوق</span>
-            <h2>۱۲</h2>
-            <small>نیازمند پیگیری</small>
+            <span>اقساط سررسیدگذشته</span>
+            <h2>۷</h2>
+            <small>نیازمند پیگیری مالی</small>
           </div>
         </section>
 
+        <!-- Quick Actions -->
+        <section class="content-section quick-actions-section">
+          <div class="section-header">
+            <div>
+              <h2>دسترسی سریع</h2>
+              <p class="section-description">عملیات پرکاربرد مدیریت آموزشگاه</p>
+            </div>
+          </div>
+
+          <div class="quick-actions">
+            <a href="#" class="quick-action">
+              <span class="action-icon">＋</span>
+              <span>
+                <strong>ثبت زبان‌آموز</strong>
+                <small>ایجاد پرونده جدید</small>
+              </span>
+            </a>
+
+            <a href="pages/courses.html" class="quick-action">
+              <span class="action-icon">▤</span>
+              <span>
+                <strong>تعریف کلاس</strong>
+                <small>ایجاد دوره یا کلاس جدید</small>
+              </span>
+            </a>
+
+            <a href="pages/finance.html" class="quick-action">
+              <span class="action-icon">◈</span>
+              <span>
+                <strong>ثبت پرداخت</strong>
+                <small>مدیریت شهریه زبان‌آموزان</small>
+              </span>
+            </a>
+
+            <a href="pages/students.html" class="quick-action">
+              <span class="action-icon">⌕</span>
+              <span>
+                <strong>پرونده زبان‌آموزان</strong>
+                <small>جست‌وجو و مشاهده پرونده‌ها</small>
+              </span>
+            </a>
+          </div>
+        </section>
         <!-- Recent Activities -->
         <section class="content-section">
           <div class="section-header">

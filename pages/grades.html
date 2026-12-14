@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>نمرات و کارنامه | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="students.html">زبان‌آموزان</a>
+          <a href="placement.html">تعیین سطح</a>
+          <a href="teachers.html">اساتید</a>
+          <a href="courses.html">دوره‌ها و کلاس‌ها</a>
+          <a href="enrollments.html">ثبت‌نام کلاس</a>
+          <a href="schedule.html">برنامه کلاسی</a>
+          <a href="attendance.html">حضور و غیاب</a>
+          <a href="grades.html" class="active">نمرات و کارنامه</a>
+          <a href="finance.html">امور مالی</a>
+          <a href="notifications.html">اطلاع‌رسانی</a>
+        </nav>
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>نمرات و کارنامه</h1>
+            <p>ثبت نمرات و بررسی عملکرد آموزشی زبان‌آموزان</p>
+          </div>
+          <div class="user-info">
+            <div class="user-avatar">م</div>
+            <div>
+              <h4>مدیر آموزش</h4>
+              <span>پنل مدیریت</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل کارنامه‌ها</span>
+            <h2 id="totalGrades">۰</h2>
+            <small>کارنامه‌های ثبت‌شده</small>
+          </div>
+          <div class="stat-card">
+            <span>قبول‌شده</span>
+            <h2 id="passedStudents">۰</h2>
+            <small>نمره نهایی ۷۰ یا بالاتر</small>
+          </div>
+          <div class="stat-card">
+            <span>نیازمند بررسی</span>
+            <h2 id="pendingGrades">۰</h2>
+            <small>کارنامه‌های تأییدنشده</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت نمرات کلاس</h2>
+          </div>
+
+          <form id="gradeForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="gradeCourse">کلاس</label>
+                <select id="gradeCourse" required>
+                  <option value="">انتخاب کلاس</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="gradeStudent">زبان‌آموز</label>
+                <select id="gradeStudent" required disabled>
+                  <option value="">ابتدا کلاس را انتخاب کنید</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="quizGrade">نمره آزمونک (از ۱۰۰)</label>
+                <input
+                  type="number"
+                  id="quizGrade"
+                  min="0"
+                  max="100"
+                  step="0.25"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="midtermGrade">نمره میان‌ترم (از ۱۰۰)</label>
+                <input
+                  type="number"
+                  id="midtermGrade"
+                  min="0"
+                  max="100"
+                  step="0.25"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="finalGrade">نمره پایان‌ترم (از ۱۰۰)</label>
+                <input
+                  type="number"
+                  id="finalGrade"
+                  min="0"
+                  max="100"
+                  step="0.25"
+                  required
+                />
+              </div>
+              <div class="form-group">
+                <label for="activityGrade">نمره فعالیت کلاسی (از ۱۰۰)</label>
+                <input
+                  type="number"
+                  id="activityGrade"
+                  min="0"
+                  max="100"
+                  step="0.25"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="grade-preview">
+              <span>نمره نهایی محاسبه‌شده:</span>
+              <strong id="finalAverage">-</strong>
+            </div>
+
+            <div class="form-group">
+              <label for="gradeNotes">توضیحات استاد</label>
+              <textarea
+                id="gradeNotes"
+                rows="3"
+                placeholder="توضیحات اختیاری"
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت نمرات</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>کارنامه زبان‌آموزان</h2>
+            <input
+              type="text"
+              id="gradeSearch"
+              placeholder="جست‌وجوی نام زبان‌آموز یا کلاس"
+            />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>زبان‌آموز</th>
+                  <th>کلاس</th>
+                  <th>آزمونک</th>
+                  <th>میان‌ترم</th>
+                  <th>پایان‌ترم</th>
+                  <th>فعالیت</th>
+                  <th>نمره نهایی</th>
+                  <th>وضعیت</th>
+                  <th>تأیید</th>
+                </tr>
+              </thead>
+              <tbody id="gradesTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyGrades" class="empty-message">
+            هنوز کارنامه‌ای ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/app.js"></script>
+    <script src="../JS/grades.js"></script>
+  </body>
+</html>
