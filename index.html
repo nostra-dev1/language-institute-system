@@ -3,376 +3,316 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>سیستم مدیریت آموزشگاه زبان</title>
+    <meta
+      name="description"
+      content="Lingua؛ آموزش زبان با برنامه‌ای هدفمند و اساتید حرفه‌ای"
+    />
+    <title>Lingua | زبان، پلی به آینده</title>
+
     <link rel="stylesheet" href="CSS/design-system.css" />
     <link rel="stylesheet" href="CSS/style.css" />
+    <link rel="stylesheet" href="CSS/home.css" />
   </head>
 
-  <body>
-    <div class="dashboard">
-      <!-- Sidebar -->
-      <aside class="sidebar">
-        <div class="logo">
-          <h2>Lingua</h2>
-          <span>سیستم مدیریت آموزشگاه</span>
-        </div>
+  <body class="home-page">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="container header-content">
+        <a href="index.html" class="brand">
+          <span class="brand-icon">L</span>
+          <span>Lingua</span>
+        </a>
 
-        <nav class="menu">
-          <a href="index.html" class="active">داشبورد</a>
-          <a href="pages/students.html">زبان‌آموزان</a>
-          <a href="pages/teachers.html">اساتید</a>
-          <a href="pages/courses.html">دوره‌ها و کلاس‌ها</a>
-          <a href="pages/schedule.html">برنامه کلاسی</a>
-          <a href="pages/attendance.html">حضور و غیاب</a>
-          <a href="pages/grades.html">نمرات و کارنامه</a>
-          <a href="pages/finance.html">امور مالی</a>
-          <a href="pages/notifications.html">اطلاع‌رسانی</a>
+        <nav class="main-nav" id="mainNav">
+          <a href="#home" class="active">صفحه اصلی</a>
+          <a href="#about">درباره ما</a>
+          <a href="#courses">دوره‌ها</a>
+          <a href="#features">امکانات</a>
+          <a href="#contact">تماس با ما</a>
         </nav>
 
-        <div class="sidebar-footer">
-          <span>نسخه آزمایشی سیستم</span>
+        <div class="header-actions">
+          <a href="login.html" class="login-link">ورود</a>
+          <a href="login.html" class="btn btn-primary">ثبت‌نام / ورود</a>
         </div>
-      </aside>
 
-      <!-- Main Content -->
-      <main class="main-content">
-        <!-- Header -->
+        <button class="menu-toggle" id="menuToggle" aria-label="باز کردن منو">
+          ☰
+        </button>
+      </div>
+    </header>
 
-        <!-- Header -->
-        <header class="topbar">
-          <div class="page-title">
-            <h1>داشبورد مدیریت</h1>
-            <p>خلاصه وضعیت آموزشگاه و فعالیت‌های امروز</p>
-          </div>
+    <main>
+      <!-- Hero -->
+      <section class="hero" id="home">
+        <div class="container hero-grid">
+          <div class="hero-content">
+            <span class="eyebrow">LEARN • EXPLORE • CONNECT</span>
 
-          <div class="header-actions">
-            <div class="current-date" id="currentDate">
-              در حال بارگذاری تاریخ...
+            <h1>
+              زبان جدید،
+              <span>فرصت‌های جدید.</span>
+            </h1>
+
+            <p>
+              با Lingua، زبان را حرفه‌ای یاد بگیر و به دنیای بزرگ‌تری قدم بگذار.
+              مسیر یادگیری تو از همین‌جا شروع می‌شود.
+            </p>
+
+            <div class="hero-buttons">
+              <a href="login.html" class="btn btn-primary btn-large">
+                شروع یادگیری
+                <span>←</span>
+              </a>
+
+              <a href="#courses" class="btn btn-outline btn-large">
+                مشاهده دوره‌ها
+              </a>
             </div>
 
-            <div class="user-info">
-              <div class="user-avatar">م</div>
-              <div>
-                <h4>مدیر آموزشگاه</h4>
-                <span>مدیر سیستم</span>
-              </div>
+            <div class="hero-benefits">
+              <span>✓ تعیین سطح</span>
+              <span>✓ اساتید متخصص</span>
+              <span>✓ برنامه آموزشی منظم</span>
             </div>
           </div>
-        </header>
 
-        <!-- Statistics -->
+          <div class="hero-art">
+            <div class="art-circle"></div>
 
-        <!-- Statistics -->
-        <section class="stats">
-          <div class="stat-card">
-            <span>زبان‌آموزان فعال</span>
-            <h2 id="statStudents">۰</h2>
-            <small>تعداد پرونده‌های ثبت‌شده</small>
+            <div class="art-decoration decoration-one">A B C</div>
+            <div class="art-decoration decoration-two">Hello!</div>
+            <div class="art-decoration decoration-three">Bonjour!</div>
+
+            <div class="art-book">
+              <span>ENGLISH</span>
+              <strong>Learn</strong>
+              <small>A new world awaits</small>
+            </div>
+
+            <div class="art-globe">◎</div>
+
+            <div class="art-caption">
+              <strong>Learn something new</strong>
+              <span>One step at a time.</span>
+            </div>
           </div>
+        </div>
+      </section>
 
-          <div class="stat-card">
-            <span>اساتید فعال</span>
-            <h2>۱۸</h2>
-            <small>دارای همکاری در ترم جاری</small>
-          </div>
-
-          <div class="stat-card">
-            <span>کلاس‌های فعال</span>
-            <h2>۳۲</h2>
-            <small>در حال برگزاری</small>
-          </div>
-
-          <div class="stat-card">
-            <span>اقساط سررسیدگذشته</span>
-            <h2>۷</h2>
-            <small>نیازمند پیگیری مالی</small>
-          </div>
-        </section>
-
-        <!-- Quick Actions -->
-        <section class="content-section quick-actions-section">
-          <div class="section-header">
+      <!-- Highlights -->
+      <section class="highlights">
+        <div class="container highlights-grid">
+          <div class="highlight-card">
+            <span class="highlight-icon">✦</span>
             <div>
-              <h2>دسترسی سریع</h2>
-              <p class="section-description">عملیات پرکاربرد مدیریت آموزشگاه</p>
+              <h3>اساتید مجرب</h3>
+              <p>با بهترین اساتید همراه شو</p>
             </div>
           </div>
 
-          <div class="quick-actions">
-            <a href="#" class="quick-action">
-              <span class="action-icon">＋</span>
-              <span>
-                <strong>ثبت زبان‌آموز</strong>
-                <small>ایجاد پرونده جدید</small>
-              </span>
-            </a>
-
-            <a href="pages/courses.html" class="quick-action">
-              <span class="action-icon">▤</span>
-              <span>
-                <strong>تعریف کلاس</strong>
-                <small>ایجاد دوره یا کلاس جدید</small>
-              </span>
-            </a>
-
-            <a href="pages/finance.html" class="quick-action">
-              <span class="action-icon">◈</span>
-              <span>
-                <strong>ثبت پرداخت</strong>
-                <small>مدیریت شهریه زبان‌آموزان</small>
-              </span>
-            </a>
-
-            <a href="pages/students.html" class="quick-action">
-              <span class="action-icon">⌕</span>
-              <span>
-                <strong>پرونده زبان‌آموزان</strong>
-                <small>جست‌وجو و مشاهده پرونده‌ها</small>
-              </span>
-            </a>
-          </div>
-        </section>
-        <!-- Recent Activities -->
-        <section class="content-section">
-          <div class="section-header">
-            <h2>آخرین زبان‌آموزان ثبت‌شده</h2>
-            <button class="primary-btn" id="openStudentForm">
-              + ثبت زبان‌آموز جدید
-            </button>
-          </div>
-
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>شماره پرونده</th>
-                  <th>نام زبان‌آموز</th>
-                  <th>سطح</th>
-                  <th>شماره تماس</th>
-                  <th>وضعیت</th>
-                </tr>
-              </thead>
-
-              <tbody id="studentsTableBody"></tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Classes -->
-        <section class="content-section">
-          <div class="section-header">
-            <h2>کلاس‌های امروز</h2>
-            <a href="#">مشاهده همه</a>
-          </div>
-
-          <div class="table-container">
-            <table>
-              <thead>
-                <tr>
-                  <th>نام دوره</th>
-                  <th>استاد</th>
-                  <th>ساعت</th>
-                  <th>ظرفیت</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                <tr>
-                  <td>English B1</td>
-                  <td>مریم کریمی</td>
-                  <td>۱۰:۰۰ تا ۱۲:۰۰</td>
-                  <td>۱۲ از ۱۵</td>
-                </tr>
-
-                <tr>
-                  <td>English A2</td>
-                  <td>رضا حیدری</td>
-                  <td>۱۴:۰۰ تا ۱۶:۰۰</td>
-                  <td>۱۰ از ۱۲</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </section>
-
-        <!-- Student Registration Modal -->
-        <div class="modal" id="studentModal">
-          <div
-            class="modal-content"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="studentModalTitle"
-          >
-            <div class="modal-header">
-              <h2 id="studentModalTitle">ثبت زبان‌آموز جدید</h2>
-              <button
-                type="button"
-                class="close-btn"
-                id="closeStudentForm"
-                aria-label="بستن"
-              >
-                &times;
-              </button>
+          <div class="highlight-card">
+            <span class="highlight-icon">◎</span>
+            <div>
+              <h3>پشتیبانی حرفه‌ای</h3>
+              <p>همیشه در کنار شما</p>
             </div>
+          </div>
 
-            <form id="studentForm" novalidate>
-              <p class="form-note">
-                فیلدهای دارای <span class="required">*</span> الزامی هستند.
-              </p>
+          <div class="highlight-card">
+            <span class="highlight-icon">◆</span>
+            <div>
+              <h3>مدرک معتبر</h3>
+              <p>با قابلیت استعلام</p>
+            </div>
+          </div>
 
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="firstName"
-                    >نام
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input
-                    type="text"
-                    id="firstName"
-                    autocomplete="given-name"
-                    maxlength="40"
-                  />
-                  <small class="field-error" id="error-firstName"></small>
-                </div>
-                <div class="form-group">
-                  <label for="lastName"
-                    >نام خانوادگی
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input
-                    type="text"
-                    id="lastName"
-                    autocomplete="family-name"
-                    maxlength="40"
-                  />
-                  <small class="field-error" id="error-lastName"></small>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="fatherName"
-                    >نام پدر
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input type="text" id="fatherName" maxlength="40" />
-                  <small class="field-error" id="error-fatherName"></small>
-                </div>
-                <div class="form-group">
-                  <label for="idNumber">شماره شناسنامه</label>
-                  <input
-                    type="text"
-                    id="idNumber"
-                    inputmode="numeric"
-                    maxlength="10"
-                  />
-                  <small class="field-error" id="error-idNumber"></small>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="nationalId"
-                    >کد ملی
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input
-                    type="text"
-                    id="nationalId"
-                    inputmode="numeric"
-                    maxlength="10"
-                    placeholder="۱۰ رقم کد ملی"
-                  />
-                  <small class="field-error" id="error-nationalId"></small>
-                </div>
-                <div class="form-group">
-                  <label for="phone"
-                    >شماره موبایل
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input
-                    type="tel"
-                    id="phone"
-                    inputmode="numeric"
-                    maxlength="11"
-                    placeholder="09123456789"
-                  />
-                  <small class="field-error" id="error-phone"></small>
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="birthDate"
-                    >تاریخ تولد
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
-                  <input
-                    type="text"
-                    id="birthDate"
-                    inputmode="numeric"
-                    maxlength="10"
-                    placeholder="مثال: 1380/05/20"
-                  />
-                  <small class="field-error" id="error-birthDate"></small>
-                </div>
-                <div class="form-group">
-                  <label for="birthPlace">محل تولد</label>
-                  <input type="text" id="birthPlace" maxlength="40" />
-                  <small class="field-error" id="error-birthPlace"></small>
-                </div>
-              </div>
-
-              <div class="form-group">
-                <label for="fieldOfStudy">رشته تحصیلی</label>
-                <input type="text" id="fieldOfStudy" maxlength="60" />
-                <small class="field-error" id="error-fieldOfStudy"></small>
-              </div>
-              <div class="form-group">
-                <label for="address"
-                  >آدرس منزل
-                  <span class="required" aria-hidden="true">*</span></label
-                >
-                <textarea id="address" rows="2" maxlength="200"></textarea>
-                <small class="field-error" id="error-address"></small>
-              </div>
-              <div class="form-group">
-                <label for="studentPhoto"
-                  >تصویر زبان‌آموز
-                  <span class="required" aria-hidden="true">*</span></label
-                >
-                <input type="file" id="studentPhoto" accept="image/*" />
-                <small class="field-error" id="error-studentPhoto"></small>
-              </div>
-
-              <div class="form-group checkbox-group">
-                <label class="checkbox-label" for="pledge">
-                  <input type="checkbox" id="pledge" />
-                  <span>
-                    متعهد می‌شوم قوانین و مقررات ذکرشده در آیین‌نامه‌ی آموزشگاه
-                    را به‌طور کامل رعایت کنم.
-                    <span class="required" aria-hidden="true">*</span>
-                  </span>
-                </label>
-                <small class="field-error" id="error-pledge"></small>
-              </div>
-
-              <div class="form-actions">
-                <button type="button" class="cancel-btn" id="cancelStudentForm">
-                  انصراف
-                </button>
-
-                <button type="submit" class="primary-btn">ثبت اطلاعات</button>
-              </div>
-            </form>
+          <div class="highlight-card">
+            <span class="highlight-icon">▦</span>
+            <div>
+              <h3>زمان‌بندی منعطف</h3>
+              <p>متناسب با برنامه شما</p>
+            </div>
           </div>
         </div>
+      </section>
 
-        <div class="toast" id="toast" role="status" aria-live="polite"></div>
-      </main>
-    </div>
+      <!-- About -->
+      <section class="section about-section" id="about">
+        <div class="container about-grid">
+          <div class="about-art">
+            <div class="about-art-card">
+              <span class="about-book">📚</span>
+              <span class="about-cup">Lingua</span>
+              <span class="about-pencil">✎</span>
+            </div>
+            <div class="about-accent"></div>
+          </div>
 
-    <script src="JS/validators.js"></script>
-    <script src="JS/app.js"></script>
+          <div class="about-content">
+            <span class="section-label">درباره Lingua</span>
+            <h2>آموزش زبان، با نگاهی متفاوت</h2>
+
+            <p>
+              در Lingua، ما به شما کمک می‌کنیم تا با جدیدترین متدهای آموزشی، در
+              کوتاه‌ترین زمان به اهداف زبانی خود برسید. تجربه‌ای منظم، هدفمند و
+              متناسب با نیازهای شما.
+            </p>
+
+            <ul class="check-list">
+              <li>دوره‌های متنوع برای همه سطوح</li>
+              <li>آموزش تعاملی و کاربردی</li>
+              <li>محیط آموزشی مدرن و حرفه‌ای</li>
+            </ul>
+
+            <a href="login.html" class="text-link"> بیشتر بدانید ← </a>
+          </div>
+        </div>
+      </section>
+
+      <!-- Courses -->
+      <section class="section courses-section" id="courses">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <span class="section-label">دوره‌های آموزشی</span>
+              <h2>انتخاب دوره مناسب برای شما</h2>
+              <p>یادگیری را با انتخاب مسیر مناسب خودتان شروع کنید.</p>
+            </div>
+            <a href="login.html" class="text-link">همه دوره‌ها ←</a>
+          </div>
+
+          <div class="courses-grid">
+            <article class="course-card">
+              <div class="course-cover english-cover">
+                <span class="course-flag">🇬🇧</span>
+                <span class="course-code">ENGLISH</span>
+              </div>
+              <div class="course-info">
+                <h3>زبان انگلیسی</h3>
+                <p>از مبتدی تا پیشرفته، با روش‌های نوین آموزشی</p>
+                <a href="login.html">مشاهده جزئیات ←</a>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-cover french-cover">
+                <span class="course-flag">🇫🇷</span>
+                <span class="course-code">FRANÇAIS</span>
+              </div>
+              <div class="course-info">
+                <h3>زبان فرانسه</h3>
+                <p>مکالمه روان و حرفه‌ای به زبان فرانسه</p>
+                <a href="login.html">مشاهده جزئیات ←</a>
+              </div>
+            </article>
+
+            <article class="course-card">
+              <div class="course-cover german-cover">
+                <span class="course-flag">🇩🇪</span>
+                <span class="course-code">DEUTSCH</span>
+              </div>
+              <div class="course-info">
+                <h3>زبان آلمانی</h3>
+                <p>یادگیری زبان آلمانی از پایه تا پیشرفته</p>
+                <a href="login.html">مشاهده جزئیات ←</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- Features -->
+      <section class="section features-section" id="features">
+        <div class="container">
+          <div class="section-heading">
+            <div>
+              <span class="section-label">امکانات سامانه</span>
+              <h2>همه چیز برای یادگیری بهتر</h2>
+              <p>مدیریت ساده‌تر مسیر آموزشی در یک سامانه یکپارچه.</p>
+            </div>
+          </div>
+
+          <div class="features-grid">
+            <div class="feature-card">
+              <span class="feature-icon">▣</span>
+              <h3>دسترسی به منابع</h3>
+              <p>دسترسی به کتاب‌ها و محتوای آموزشی</p>
+            </div>
+
+            <div class="feature-card">
+              <span class="feature-icon">▦</span>
+              <h3>مدیریت کلاس‌ها</h3>
+              <p>برنامه‌ریزی و مشاهده زمان‌بندی کلاس‌ها</p>
+            </div>
+
+            <div class="feature-card">
+              <span class="feature-icon">▤</span>
+              <h3>مشاهده کارنامه</h3>
+              <p>بررسی نمرات و روند پیشرفت آموزشی</p>
+            </div>
+
+            <div class="feature-card">
+              <span class="feature-icon">↗</span>
+              <h3>پیگیری یادگیری</h3>
+              <p>مشاهده وضعیت آموزشی در پنل شخصی</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CTA -->
+      <section class="cta-section">
+        <div class="container cta-content">
+          <div>
+            <span class="cta-label">YOUR NEXT STEP STARTS HERE</span>
+            <h2>همین حالا شروع کنید!</h2>
+            <p>به جمع زبان‌آموزان Lingua بپیوندید.</p>
+          </div>
+
+          <a href="login.html" class="btn cta-btn"> ثبت‌نام در دوره‌ها ← </a>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" id="contact">
+      <div class="container footer-grid">
+        <div class="footer-brand">
+          <a href="index.html" class="brand">
+            <span class="brand-icon">L</span>
+            <span>Lingua</span>
+          </a>
+          <p>زبان، پلی به آینده.</p>
+        </div>
+
+        <div class="footer-column">
+          <h4>دسترسی سریع</h4>
+          <a href="#home">صفحه اصلی</a>
+          <a href="#courses">دوره‌ها</a>
+          <a href="#about">درباره ما</a>
+          <a href="#contact">تماس با ما</a>
+        </div>
+
+        <div class="footer-column">
+          <h4>ارتباط با ما</h4>
+          <span>تلفن: اطلاعات آموزشگاه</span>
+          <span>ایمیل: info@lingua.ir</span>
+          <span>نشانی: آدرس آموزشگاه</span>
+        </div>
+
+        <div class="footer-column">
+          <h4>حساب کاربری</h4>
+          <a href="login.html">ورود به سامانه</a>
+          <a href="login.html">ثبت‌نام زبان‌آموز</a>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <div class="container">© 2026 Lingua - تمامی حقوق محفوظ است.</div>
+      </div>
+    </footer>
+
+    <script src="JS/home.js"></script>
   </body>
 </html>
