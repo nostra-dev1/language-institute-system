@@ -56,7 +56,7 @@
         <section class="stats">
           <div class="stat-card">
             <span>تعداد زبان‌آموزان</span>
-            <h2>۲۴۸</h2>
+            <h2 id="statStudents">۰</h2>
             <small>زبان‌آموز ثبت‌شده</small>
           </div>
 
@@ -100,35 +100,7 @@
                 </tr>
               </thead>
 
-              <tbody id="studentsTableBody">
-                <tr>
-                  <td>1001</td>
-                  <td>سارا محمدی</td>
-                  <td>Intermediate</td>
-                  <td>09120000001</td>
-                  <td><span class="status active-status">فعال</span></td>
-                </tr>
-
-                <tr>
-                  <td>1002</td>
-                  <td>علی رضایی</td>
-                  <td>Elementary</td>
-                  <td>09120000002</td>
-                  <td><span class="status active-status">فعال</span></td>
-                </tr>
-
-                <tr>
-                  <td>1003</td>
-                  <td>نگار احمدی</td>
-                  <td>Advanced</td>
-                  <td>09120000003</td>
-                  <td>
-                    <span class="status pending-status"
-                      >در انتظار تعیین سطح</span
-                    >
-                  </td>
-                </tr>
-              </tbody>
+              <tbody id="studentsTableBody"></tbody>
             </table>
           </div>
         </section>
@@ -172,55 +144,164 @@
 
         <!-- Student Registration Modal -->
         <div class="modal" id="studentModal">
-          <div class="modal-content">
+          <div
+            class="modal-content"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="studentModalTitle"
+          >
             <div class="modal-header">
-              <h2>ثبت زبان‌آموز جدید</h2>
-              <button type="button" class="close-btn" id="closeStudentForm">
+              <h2 id="studentModalTitle">ثبت زبان‌آموز جدید</h2>
+              <button
+                type="button"
+                class="close-btn"
+                id="closeStudentForm"
+                aria-label="بستن"
+              >
                 &times;
               </button>
             </div>
 
-            <form id="studentForm">
-              <div class="form-group">
-                <label for="studentName">نام و نام خانوادگی</label>
-                <input
-                  type="text"
-                  id="studentName"
-                  required
-                  placeholder="نام کامل زبان‌آموز"
-                />
+            <form id="studentForm" novalidate>
+              <p class="form-note">
+                فیلدهای دارای <span class="required">*</span> الزامی هستند.
+              </p>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="firstName"
+                    >نام
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="firstName"
+                    autocomplete="given-name"
+                    maxlength="40"
+                  />
+                  <small class="field-error" id="error-firstName"></small>
+                </div>
+                <div class="form-group">
+                  <label for="lastName"
+                    >نام خانوادگی
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="lastName"
+                    autocomplete="family-name"
+                    maxlength="40"
+                  />
+                  <small class="field-error" id="error-lastName"></small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="fatherName"
+                    >نام پدر
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input type="text" id="fatherName" maxlength="40" />
+                  <small class="field-error" id="error-fatherName"></small>
+                </div>
+                <div class="form-group">
+                  <label for="idNumber">شماره شناسنامه</label>
+                  <input
+                    type="text"
+                    id="idNumber"
+                    inputmode="numeric"
+                    maxlength="10"
+                  />
+                  <small class="field-error" id="error-idNumber"></small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="nationalId"
+                    >کد ملی
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="nationalId"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="۱۰ رقم کد ملی"
+                  />
+                  <small class="field-error" id="error-nationalId"></small>
+                </div>
+                <div class="form-group">
+                  <label for="phone"
+                    >شماره موبایل
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    type="tel"
+                    id="phone"
+                    inputmode="numeric"
+                    maxlength="11"
+                    placeholder="09123456789"
+                  />
+                  <small class="field-error" id="error-phone"></small>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="birthDate"
+                    >تاریخ تولد
+                    <span class="required" aria-hidden="true">*</span></label
+                  >
+                  <input
+                    type="text"
+                    id="birthDate"
+                    inputmode="numeric"
+                    maxlength="10"
+                    placeholder="مثال: 1380/05/20"
+                  />
+                  <small class="field-error" id="error-birthDate"></small>
+                </div>
+                <div class="form-group">
+                  <label for="birthPlace">محل تولد</label>
+                  <input type="text" id="birthPlace" maxlength="40" />
+                  <small class="field-error" id="error-birthPlace"></small>
+                </div>
               </div>
 
               <div class="form-group">
-                <label for="nationalId">کد ملی</label>
-                <input
-                  type="text"
-                  id="nationalId"
-                  required
-                  maxlength="10"
-                  inputmode="numeric"
-                  placeholder="۱۰ رقم کد ملی"
-                />
+                <label for="fieldOfStudy">رشته تحصیلی</label>
+                <input type="text" id="fieldOfStudy" maxlength="60" />
+                <small class="field-error" id="error-fieldOfStudy"></small>
+              </div>
+              <div class="form-group">
+                <label for="address"
+                  >آدرس منزل
+                  <span class="required" aria-hidden="true">*</span></label
+                >
+                <textarea id="address" rows="2" maxlength="200"></textarea>
+                <small class="field-error" id="error-address"></small>
+              </div>
+              <div class="form-group">
+                <label for="studentPhoto"
+                  >تصویر زبان‌آموز
+                  <span class="required" aria-hidden="true">*</span></label
+                >
+                <input type="file" id="studentPhoto" accept="image/*" />
+                <small class="field-error" id="error-studentPhoto"></small>
               </div>
 
-              <div class="form-group">
-                <label for="studentPhone">شماره موبایل</label>
-                <input
-                  type="tel"
-                  id="studentPhone"
-                  required
-                  placeholder="0912xxxxxxx"
-                />
-              </div>
-
-              <div class="form-group">
-                <label for="studentPhoto">تصویر زبان‌آموز</label>
-                <input
-                  type="file"
-                  id="studentPhoto"
-                  accept="image/*"
-                  required
-                />
+              <div class="form-group checkbox-group">
+                <label class="checkbox-label" for="pledge">
+                  <input type="checkbox" id="pledge" />
+                  <span>
+                    متعهد می‌شوم قوانین و مقررات ذکرشده در آیین‌نامه‌ی آموزشگاه
+                    را به‌طور کامل رعایت کنم.
+                    <span class="required" aria-hidden="true">*</span>
+                  </span>
+                </label>
+                <small class="field-error" id="error-pledge"></small>
               </div>
 
               <div class="form-actions">
@@ -233,9 +314,12 @@
             </form>
           </div>
         </div>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </main>
     </div>
 
+    <script src="JS/validators.js"></script>
     <script src="JS/app.js"></script>
   </body>
 </html>
