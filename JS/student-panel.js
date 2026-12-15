@@ -255,7 +255,7 @@ function showGrades() {
       (item) => String(item.id) === String(record.courseId),
     );
 
-    const average = Number(record.finalAverage || 0);
+    const average = Number(record.finalAverage ?? record.average ?? 0);
 
     table.innerHTML += `
       <tr>
@@ -268,8 +268,10 @@ function showGrades() {
   });
 
   const average =
-    records.reduce((sum, item) => sum + Number(item.finalAverage || 0), 0) /
-    records.length;
+    records.reduce(
+      (sum, item) => sum + Number(item.finalAverage ?? item.average ?? 0),
+      0,
+    ) / records.length;
 
   $("myAverage").textContent = average.toFixed(1);
 }

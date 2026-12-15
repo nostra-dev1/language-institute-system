@@ -180,6 +180,8 @@ function showTeacherStats() {
     $("teacherStudentCount").textContent = toPersianNumber(myStudents.size);
   }
 
+  attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
   const sessions = new Set(
     attendance
       .filter((record) => myCourseIds.includes(String(record.courseId)))
@@ -331,6 +333,8 @@ function renderAttendanceStudents() {
     return;
   }
 
+  attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
   const courseStudents = getCourseStudents(courseId);
 
   if (!courseStudents.length) {
@@ -414,30 +418,30 @@ if ($("teacherAttendanceForm")) {
     }
 
     const statusInputs = document.querySelectorAll(".attendance-status");
+    const classStudents = getCourseStudents(courseId);
 
-    if (!statusInputs.length) {
+    if (!classStudents.length || !statusInputs.length) {
       alert("ابتدا یک کلاس دارای زبان‌آموز انتخاب کن.");
       return;
     }
 
-    // حذف سوابق قبلی همین کلاس و همین تاریخ
-    attendance = attendance.filter(
-      (record) =>
-        String(record.courseId) !== String(courseId) ||
-        String(record.date) !== String(date),
-    );
+    if (statusInputs.length !== classStudents.length) {
+      alert("اطلاعات حضور و غیاب کامل نیست. دوباره کلاس را انتخاب کن.");
+      return;
+    }
 
-    // ثبت یک رکورد برای هر زبان‌آموز
-    Array.from(statusInputs).forEach((input) => {
+    attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+
+    const newRecords = Array.from(statusInputs).map((input) => {
       const fileNumber = input.dataset.file;
 
-      const student = getCourseStudents(courseId).find(
+      const student = classStudents.find(
         (item) => String(item.fileNumber) === String(fileNumber),
       );
 
-      if (!student) return;
+      if (!student) return null;
 
-      attendance.push({
+      return {
         id: `${courseId}-${date}-${fileNumber}`,
         courseId,
         courseName: course.name,
@@ -445,8 +449,23 @@ if ($("teacherAttendanceForm")) {
         fileNumber,
         studentName: student.name,
         status: input.value,
-      });
+      };
     });
+
+    if (newRecords.some((record) => !record)) {
+      alert("ثبت حضور و غیاب کامل نیست. دوباره بررسی کن.");
+      return;
+    }
+
+    // حذف سوابق قبلی همین کلاس و تاریخ
+    attendance = attendance.filter(
+      (record) =>
+        String(record.courseId) !== String(courseId) ||
+        String(record.date) !== String(date),
+    );
+
+    // ثبت رکوردهای جدید
+    attendance.push(...newRecords);
 
     saveData("attendance", attendance);
 
@@ -564,10 +583,22 @@ if ($("teacherGradeForm")) {
       return;
     }
 
-    const quiz = Number($("gradeQuiz")?.value);
-    const midterm = Number($("gradeMidterm")?.value);
-    const finalExam = Number($("gradeFinal")?.value);
-    const activity = Number($("gradeActivity")?.value);
+    const inputs = [
+      $("gradeQuiz"),
+      $("gradeMidterm"),
+      $("gradeFinal"),
+      $("gradeActivity"),
+    ];
+
+    if (inputs.some((input) => !input || input.value.trim() === "")) {
+      alert("لطفاً تمام نمرات را وارد کن.");
+      return;
+    }
+
+    const quiz = Number($("gradeQuiz").value);
+    const midterm = Number($("gradeMidterm").value);
+    const finalExam = Number($("gradeFinal").value);
+    const activity = Number($("gradeActivity").value);
 
     const values = [quiz, midterm, finalExam, activity];
 
@@ -581,6 +612,9 @@ if ($("teacherGradeForm")) {
     }
 
     const average = calculateGradeAverage();
+
+    // بارگذاری آخرین اطلاعات ذخیره‌شده
+    grades = JSON.parse(localStorage.getItem("grades")) || [];
 
     const existingIndex = grades.findIndex(
       (item) =>

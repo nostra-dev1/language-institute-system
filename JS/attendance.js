@@ -8,15 +8,42 @@ const attendanceForm = document.getElementById("attendanceForm");
 const studentsTable = document.getElementById("attendanceStudents");
 const historyTable = document.getElementById("attendanceHistory");
 
-let courses = JSON.parse(localStorage.getItem("courses")) || [];
-let enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-let attendanceRecords = JSON.parse(localStorage.getItem("attendance")) || [];
+// Data
+let courses = [];
+let enrollments = [];
+let attendanceRecords = [];
+
+// Load data from localStorage
+function loadData() {
+  courses = JSON.parse(localStorage.getItem("courses")) || [];
+  enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
+  attendanceRecords = JSON.parse(localStorage.getItem("attendance")) || [];
+}
+
+// Save attendance records
+function saveData() {
+  localStorage.setItem("attendance", JSON.stringify(attendanceRecords));
+}
+
+// Get today's local date
+function getTodayDate() {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+
+  return `${year}-${month}-${day}`;
+}
 
 // Set today's date
-dateInput.value = new Date().toISOString().slice(0, 10);
+dateInput.value = getTodayDate();
 
 // Load classes
 function loadCourses() {
+  loadData();
+
+  const previousCourse = courseSelect.value;
+
   courseSelect.innerHTML = '<option value="">انتخاب کلاس</option>';
 
   courses.forEach((course) => {
@@ -27,10 +54,19 @@ function loadCourses() {
     if (classEnrollments.length === 0) return;
 
     const option = document.createElement("option");
+
     option.value = course.id;
     option.textContent = `${course.name} - ${course.level}`;
+
     courseSelect.appendChild(option);
   });
+
+  if (
+    previousCourse &&
+    [...courseSelect.options].some((option) => option.value === previousCourse)
+  ) {
+    courseSelect.value = previousCourse;
+  }
 }
 
 // Get students of selected class
@@ -44,6 +80,8 @@ function getClassStudents() {
 
 // Display students for attendance
 function renderStudents() {
+  loadData();
+
   studentsTable.innerHTML = "";
 
   if (!courseSelect.value) {
@@ -90,6 +128,7 @@ function renderStudents() {
     const statusCell = document.createElement("td");
 
     const select = document.createElement("select");
+
     select.className = "attendance-status";
     select.dataset.fileNumber = student.fileNumber;
     select.required = true;
@@ -105,6 +144,7 @@ function renderStudents() {
     }
 
     statusCell.appendChild(select);
+
     row.append(fileCell, nameCell, statusCell);
     studentsTable.appendChild(row);
   });
@@ -114,8 +154,11 @@ function renderStudents() {
 attendanceForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
+  loadData();
+
   const courseId = Number(courseSelect.value);
   const date = dateInput.value;
+
   const course = courses.find((c) => Number(c.id) === courseId);
 
   if (!course || !date) {
@@ -123,10 +166,20 @@ attendanceForm.addEventListener("submit", function (event) {
     return;
   }
 
-  const statusSelects = document.querySelectorAll(".attendance-status");
+  const classStudents = enrollments.filter(
+    (enrollment) => Number(enrollment.courseId) === courseId,
+  );
 
-  if (statusSelects.length === 0) {
-    alert("برای این کلاس زبان‌آموزی وجود ندارد.");
+  if (classStudents.length === 0) {
+    alert("برای این کلاس زبان‌آموزی ثبت‌نام نشده است.");
+    return;
+  }
+
+  const statusSelects = studentsTable.querySelectorAll(".attendance-status");
+
+  if (statusSelects.length !== classStudents.length) {
+    renderStudents();
+    alert("اطلاعات کلاس تغییر کرده است. لطفاً دوباره بررسی کنید.");
     return;
   }
 
@@ -139,10 +192,9 @@ attendanceForm.addEventListener("submit", function (event) {
     }
 
     const fileNumber = Number(select.dataset.fileNumber);
-    const student = enrollments.find(
-      (enrollment) =>
-        Number(enrollment.courseId) === courseId &&
-        Number(enrollment.fileNumber) === fileNumber,
+
+    const student = classStudents.find(
+      (enrollment) => Number(enrollment.fileNumber) === fileNumber,
     );
 
     if (!student) continue;
@@ -157,15 +209,32 @@ attendanceForm.addEventListener("submit", function (event) {
       status: select.value,
     });
   }
+  if (newRecords.length !== classStudents.length) {
+    alert("ثبت حضور و غیاب کامل نیست. لطفاً دوباره بررسی کنید.");
+    return;
+  }
 
-  // Replace previous records for this class and date
-  attendanceRecords = attendanceRecords.filter(
-    (record) => !(Number(record.courseId) === courseId && record.date === date),
+  // Preserve previous records of students
+  // who are no longer enrolled in this class.
+  const currentStudentNumbers = classStudents.map((student) =>
+    Number(student.fileNumber),
   );
 
+  attendanceRecords = attendanceRecords.filter((record) => {
+    const sameCourse = Number(record.courseId) === courseId;
+    const sameDate = record.date === date;
+
+    if (!sameCourse || !sameDate) {
+      return true;
+    }
+
+    return !currentStudentNumbers.includes(Number(record.fileNumber));
+  });
+
+  // Add updated records
   attendanceRecords.push(...newRecords);
 
-  localStorage.setItem("attendance", JSON.stringify(attendanceRecords));
+  saveData();
 
   renderStudents();
   renderHistory();
@@ -175,9 +244,13 @@ attendanceForm.addEventListener("submit", function (event) {
 
 // Display attendance history
 function renderHistory() {
+  loadData();
+
   historyTable.innerHTML = "";
 
-  const sortedRecords = [...attendanceRecords].reverse();
+  const sortedRecords = [...attendanceRecords].sort((a, b) =>
+    b.date.localeCompare(a.date),
+  );
 
   sortedRecords.forEach((record) => {
     const row = document.createElement("tr");
@@ -191,13 +264,17 @@ function renderHistory() {
 
     values.forEach((value, index) => {
       const cell = document.createElement("td");
-      cell.textContent = value;
+
+      cell.textContent = value || "-";
 
       if (index === 3) {
         const badge = document.createElement("span");
+
         badge.className = "status";
         badge.textContent = value;
+
         badge.style.background = value === "حاضر" ? "#e8f5e9" : "#ffebee";
+
         badge.style.color = value === "حاضر" ? "#2e7d32" : "#c62828";
 
         cell.textContent = "";
@@ -226,9 +303,11 @@ function renderHistory() {
 
 // Events
 courseSelect.addEventListener("change", renderStudents);
+
 dateInput.addEventListener("change", renderStudents);
 
 // Initial setup
+loadData();
 loadCourses();
 renderStudents();
 renderHistory();
