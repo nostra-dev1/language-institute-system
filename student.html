@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پنل زبان‌آموز | Lingua</title>
+
+    <link rel="stylesheet" href="CSS/design-system.css" />
+    <link rel="stylesheet" href="CSS/style.css" />
+    <link rel="stylesheet" href="CSS/student-panel.css" />
+  </head>
+
+  <body class="student-page">
+    <div class="student-layout">
+      <!-- Sidebar -->
+      <aside class="student-sidebar">
+        <a href="index.html" class="brand">
+          <span class="brand-icon">L</span>
+          <span>Lingua</span>
+        </a>
+
+        <div class="student-profile">
+          <div class="profile-avatar">ز</div>
+          <div>
+            <strong id="sidebarStudentName">زبان‌آموز</strong>
+            <span>پنل زبان‌آموز</span>
+          </div>
+        </div>
+
+        <nav class="student-nav">
+          <a href="#overview" class="active">▦ داشبورد</a>
+          <a href="#profile">♙ اطلاعات شخصی</a>
+          <a href="#classes">▣ کلاس‌های من</a>
+          <a href="#schedule">▦ برنامه کلاسی</a>
+          <a href="#attendance">✓ حضور و غیاب</a>
+          <a href="#grades">★ نمرات و کارنامه</a>
+          <a href="#finance">◈ امور مالی</a>
+          <a href="#notifications">♧ اطلاعیه‌ها</a>
+        </nav>
+
+        <button class="student-logout" id="studentLogout">خروج از حساب</button>
+      </aside>
+
+      <!-- Main Content -->
+      <main class="student-main">
+        <!-- Topbar -->
+        <header class="student-topbar">
+          <div>
+            <h1>داشبورد زبان‌آموز</h1>
+            <p>به پنل آموزشی Lingua خوش آمدید.</p>
+          </div>
+          <span id="studentDate"></span>
+        </header>
+
+        <!-- Overview -->
+        <section id="overview" class="student-section">
+          <div class="welcome-card">
+            <div>
+              <span>خوش آمدید!</span>
+              <h2 id="welcomeStudentName">زبان‌آموز عزیز</h2>
+              <p>مسیر یادگیری خود را از اینجا دنبال کنید.</p>
+            </div>
+            <div class="welcome-symbol">L</div>
+          </div>
+
+          <div class="student-stats">
+            <div class="student-stat">
+              <span>کلاس‌های فعال</span>
+              <strong id="myClassCount">۰</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>جلسات ثبت‌شده</span>
+              <strong id="mySessionCount">۰</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>میانگین نمرات</span>
+              <strong id="myAverage">-</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>بدهی شهریه</span>
+              <strong id="myDebt">۰</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- Profile -->
+        <section id="profile" class="student-section">
+          <div class="student-section-heading">
+            <h2>اطلاعات شخصی</h2>
+          </div>
+
+          <div class="student-panel">
+            <div class="profile-grid">
+              <div>
+                <span>نام و نام خانوادگی</span>
+                <strong id="profileName">-</strong>
+              </div>
+
+              <div>
+                <span>شماره پرونده</span>
+                <strong id="profileFileNumber">-</strong>
+              </div>
+
+              <div>
+                <span>شماره تماس</span>
+                <strong id="profilePhone">-</strong>
+              </div>
+
+              <div>
+                <span>کد ملی</span>
+                <strong id="profileNationalId">-</strong>
+              </div>
+
+              <div>
+                <span>سطح زبان</span>
+                <strong id="profileLevel">تعیین نشده</strong>
+              </div>
+
+              <div>
+                <span>وضعیت</span>
+                <strong id="profileStatus">-</strong>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Classes -->
+        <section id="classes" class="student-section">
+          <div class="student-section-heading">
+            <h2>کلاس‌های من</h2>
+          </div>
+
+          <div class="student-panel">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نام دوره</th>
+                    <th>سطح</th>
+                    <th>استاد</th>
+                    <th>روز</th>
+                    <th>ساعت</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myClassesTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      هنوز در کلاسی ثبت‌نام نکرده‌اید.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Schedule -->
+        <section id="schedule" class="student-section">
+          <div class="student-section-heading">
+            <h2>برنامه کلاسی</h2>
+          </div>
+
+          <div class="student-panel">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>روز</th>
+                    <th>نام کلاس</th>
+                    <th>ساعت شروع</th>
+                    <th>ساعت پایان</th>
+                    <th>کلاس / اتاق</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myScheduleTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      برنامه‌ای ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendance -->
+        <section id="attendance" class="student-section">
+          <div class="student-section-heading">
+            <h2>حضور و غیاب</h2>
+          </div>
+
+          <div class="student-panel">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نام کلاس</th>
+                    <th>تاریخ</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myAttendanceTable">
+                  <tr>
+                    <td colspan="3" class="empty-message">
+                      سابقه‌ای ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grades -->
+        <section id="grades" class="student-section">
+          <div class="student-section-heading">
+            <h2>نمرات و کارنامه</h2>
+          </div>
+
+          <div class="student-panel">
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نام کلاس</th>
+                    <th>نمره نهایی</th>
+                    <th>وضعیت تأیید</th>
+                    <th>نتیجه</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myGradesTable">
+                  <tr>
+                    <td colspan="4" class="empty-message">
+                      هنوز کارنامه‌ای ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Finance -->
+        <section id="finance" class="student-section">
+          <div class="student-section-heading">
+            <h2>امور مالی</h2>
+          </div>
+
+          <div class="student-panel">
+            <h3>وضعیت شهریه و بدهی‌ها</h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نام دوره</th>
+                    <th>شهریه</th>
+                    <th>پرداخت‌شده</th>
+                    <th>مانده</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myFinanceTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      اطلاعات مالی ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>تاریخچه پرداخت‌ها</h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>کد پیگیری</th>
+                    <th>نام دوره</th>
+                    <th>مبلغ پرداختی</th>
+                    <th>روش پرداخت</th>
+                    <th>تاریخ</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myPaymentsTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      هنوز پرداختی ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Notifications -->
+        <section id="notifications" class="student-section">
+          <div class="student-section-heading">
+            <h2>اطلاعیه‌های آموزشگاه</h2>
+          </div>
+
+          <div class="student-panel" id="myNotifications">
+            <p class="empty-message">اطلاعیه‌ای وجود ندارد.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script src="JS/student-access.js"></script>
+    <script src="JS/student-panel.js"></script>
+  </body>
+</html>

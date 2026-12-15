@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ورود به سامانه | Lingua</title>
+
+    <link rel="stylesheet" href="CSS/design-system.css" />
+    <link rel="stylesheet" href="CSS/style.css" />
+    <link rel="stylesheet" href="CSS/login.css" />
+  </head>
+
+  <body class="login-page">
+    <header class="login-header">
+      <a href="index.html" class="brand">
+        <span class="brand-icon">L</span>
+        <span>Lingua</span>
+      </a>
+
+      <a href="index.html" class="back-home">بازگشت به صفحه اصلی ←</a>
+    </header>
+
+    <main class="login-main">
+      <section class="login-intro">
+        <span class="section-label">LINGUA EDUCATION SYSTEM</span>
+        <h1>به دنیای یادگیری خوش آمدید.</h1>
+        <p>
+          برای ورود به سامانه، نقش کاربری خود را انتخاب کنید و اطلاعات حساب خود
+          را وارد نمایید.
+        </p>
+
+        <div class="login-decoration">
+          <div class="decoration-circle"></div>
+          <div class="decoration-card">
+            <span>Learn</span>
+            <strong>Grow</strong>
+            <small>Achieve more.</small>
+          </div>
+        </div>
+      </section>
+
+      <section class="login-box">
+        <div class="login-box-heading">
+          <h2>ورود به حساب کاربری</h2>
+          <p>نقش خود را انتخاب کنید.</p>
+        </div>
+
+        <form id="loginForm">
+          <label for="userRole">نقش کاربری</label>
+
+          <select id="userRole" required>
+            <option value="">انتخاب نقش</option>
+            <option value="manager">مدیر آموزشگاه</option>
+            <option value="academic">مدیر آموزشی</option>
+            <option value="supervisor">ناظر</option>
+            <option value="finance">امور مالی</option>
+            <option value="reception">پذیرش</option>
+            <option value="teacher">استاد</option>
+            <option value="student">زبان‌آموز</option>
+            <option value="it">پشتیبانی IT</option>
+          </select>
+
+          <label for="username">نام کاربری / شماره موبایل</label>
+          <input
+            type="text"
+            id="username"
+            placeholder="نام کاربری خود را وارد کنید"
+            required
+          />
+
+          <label for="password">رمز عبور</label>
+          <input
+            type="password"
+            id="password"
+            placeholder="رمز عبور خود را وارد کنید"
+            required
+          />
+
+          <p id="loginMessage" class="login-message"></p>
+
+          <button type="submit" class="login-submit">
+            ورود به سامانه
+            <span>←</span>
+          </button>
+        </form>
+
+        <div class="login-note">
+          <span>ⓘ</span>
+          این سامانه در حال حاضر نسخه آزمایشی پروژه است.
+        </div>
+      </section>
+    </main>
+
+    <footer class="login-footer">© 2026 Lingua - تمامی حقوق محفوظ است.</footer>
+
+    <script src="JS/login.js"></script>
+  </body>
+</html>

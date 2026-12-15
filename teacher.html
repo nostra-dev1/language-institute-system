@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پنل استاد | Lingua</title>
+
+    <link rel="stylesheet" href="CSS/design-system.css" />
+    <link rel="stylesheet" href="CSS/style.css" />
+    <link rel="stylesheet" href="CSS/teacher-panel.css" />
+  </head>
+
+  <body class="teacher-page">
+    <aside class="teacher-sidebar">
+      <div class="teacher-brand">Lingua</div>
+
+      <div class="teacher-profile">
+        <div class="teacher-avatar">ا</div>
+        <h3 id="sidebarTeacherName">استاد</h3>
+        <span>پنل مدرس</span>
+      </div>
+
+      <nav class="teacher-nav">
+        <a href="#overview" class="active">داشبورد</a>
+        <a href="#profile">اطلاعات من</a>
+        <a href="#classes">کلاس‌های من</a>
+        <a href="#schedule">برنامه هفتگی</a>
+        <a href="#students">زبان‌آموزان</a>
+        <a href="#attendance">حضور و غیاب</a>
+        <a href="#grades">ثبت نمرات</a>
+        <a href="#notifications">اطلاعیه‌ها</a>
+      </nav>
+
+      <button id="teacherLogout" class="teacher-logout">خروج از حساب</button>
+    </aside>
+
+    <main class="teacher-main">
+      <header class="teacher-topbar">
+        <div>
+          <h2>پنل استاد</h2>
+          <p id="teacherDate"></p>
+        </div>
+        <span class="teacher-status">حساب مدرس</span>
+      </header>
+
+      <section id="overview" class="teacher-welcome">
+        <div>
+          <span>خوش آمدید</span>
+          <h1>سلام، <span id="welcomeTeacherName">استاد</span></h1>
+          <p>
+            از این قسمت می‌توانید کلاس‌ها و فعالیت‌های آموزشی خود را مدیریت
+            کنید.
+          </p>
+        </div>
+      </section>
+
+      <section class="teacher-stats">
+        <div class="teacher-stat-card">
+          <span>کلاس‌های فعال</span>
+          <strong id="teacherClassCount">۰</strong>
+        </div>
+
+        <div class="teacher-stat-card">
+          <span>تعداد زبان‌آموزان</span>
+          <strong id="teacherStudentCount">۰</strong>
+        </div>
+
+        <div class="teacher-stat-card">
+          <span>جلسات برگزارشده</span>
+          <strong id="teacherSessionCount">۰</strong>
+        </div>
+      </section>
+
+      <section id="profile" class="teacher-section">
+        <h2>اطلاعات من</h2>
+        <div class="teacher-info-grid">
+          <div>
+            <span>نام و نام خانوادگی</span
+            ><strong id="profileTeacherName">-</strong>
+          </div>
+          <div>
+            <span>شماره تماس</span><strong id="profileTeacherPhone">-</strong>
+          </div>
+          <div>
+            <span>مدرک تحصیلی</span><strong id="profileTeacherDegree">-</strong>
+          </div>
+          <div>
+            <span>تخصص</span><strong id="profileTeacherSpecialty">-</strong>
+          </div>
+          <div>
+            <span>سابقه تدریس</span
+            ><strong id="profileTeacherExperience">-</strong>
+          </div>
+        </div>
+      </section>
+
+      <section id="classes" class="teacher-section">
+        <h2>کلاس‌های من</h2>
+        <div class="teacher-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>نام کلاس</th>
+                <th>سطح</th>
+                <th>روز</th>
+                <th>ساعت</th>
+                <th>ظرفیت ثبت‌نام</th>
+              </tr>
+            </thead>
+            <tbody id="teacherClassesTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="schedule" class="teacher-section">
+        <h2>برنامه هفتگی</h2>
+        <div class="teacher-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>روز</th>
+                <th>نام کلاس</th>
+                <th>ساعت شروع</th>
+                <th>ساعت پایان</th>
+                <th>کلاس / اتاق</th>
+              </tr>
+            </thead>
+            <tbody id="teacherScheduleTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="students" class="teacher-section">
+        <h2>زبان‌آموزان کلاس‌های من</h2>
+        <div class="teacher-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>شماره پرونده</th>
+                <th>نام زبان‌آموز</th>
+                <th>نام کلاس</th>
+                <th>سطح</th>
+                <th>شماره تماس</th>
+              </tr>
+            </thead>
+            <tbody id="teacherStudentsTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="attendance" class="teacher-section">
+        <h2>حضور و غیاب</h2>
+
+        <form id="teacherAttendanceForm" class="teacher-form">
+          <label>انتخاب کلاس</label>
+          <select id="attendanceClass" required>
+            <option value="">انتخاب کلاس</option>
+          </select>
+
+          <label>تاریخ جلسه</label>
+          <input type="date" id="attendanceDate" required />
+
+          <div id="teacherAttendanceStudents"></div>
+
+          <button type="submit">ثبت حضور و غیاب</button>
+        </form>
+      </section>
+
+      <section id="grades" class="teacher-section">
+        <h2>ثبت نمرات</h2>
+
+        <form id="teacherGradeForm" class="teacher-form">
+          <label>انتخاب کلاس</label>
+          <select id="gradeClass" required>
+            <option value="">انتخاب کلاس</option>
+          </select>
+
+          <label>انتخاب زبان‌آموز</label>
+          <select id="gradeStudent" required>
+            <option value="">ابتدا کلاس را انتخاب کنید</option>
+          </select>
+
+          <label>نمره آزمونک</label>
+          <input type="number" id="gradeQuiz" min="0" max="100" required />
+
+          <label>نمره میان‌ترم</label>
+          <input type="number" id="gradeMidterm" min="0" max="100" required />
+
+          <label>نمره پایان‌ترم</label>
+          <input type="number" id="gradeFinal" min="0" max="100" required />
+
+          <label>نمره فعالیت کلاسی</label>
+          <input type="number" id="gradeActivity" min="0" max="100" required />
+
+          <label>توضیحات</label>
+          <textarea id="gradeNotes"></textarea>
+
+          <button type="submit">ثبت نمره</button>
+        </form>
+      </section>
+
+      <section id="notifications" class="teacher-section">
+        <h2>اطلاعیه‌ها</h2>
+        <div id="teacherNotifications"></div>
+      </section>
+    </main>
+
+    <script src="JS/teacher-access.js"></script>
+    <script src="JS/teacher-panel.js"></script>
+  </body>
+</html>
