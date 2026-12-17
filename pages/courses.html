@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>مدیریت دوره‌ها و کلاس‌ها | Lingua</title>
+
     <link rel="stylesheet" href="../CSS/design-system.css" />
     <link rel="stylesheet" href="../CSS/style.css" />
   </head>
@@ -36,6 +37,7 @@
       </aside>
 
       <main class="main-content">
+        <!-- Header -->
         <header class="topbar">
           <div class="page-title">
             <h1>مدیریت دوره‌ها و کلاس‌ها</h1>
@@ -44,6 +46,7 @@
 
           <div class="header-actions">
             <div class="current-date" id="currentDate"></div>
+
             <div class="user-info">
               <div class="user-avatar">م</div>
               <div>
@@ -54,6 +57,7 @@
           </div>
         </header>
 
+        <!-- Statistics -->
         <section class="stats">
           <div class="stat-card">
             <span>کل کلاس‌ها</span>
@@ -74,6 +78,7 @@
           </div>
         </section>
 
+        <!-- Add Course Form -->
         <section class="content-section">
           <div class="section-header">
             <div>
@@ -92,12 +97,13 @@
                   id="courseName"
                   type="text"
                   placeholder="مثلاً English"
+                  required
                 />
               </div>
 
               <div class="form-group">
                 <label for="courseLevel">سطح دوره *</label>
-                <select id="courseLevel">
+                <select id="courseLevel" required>
                   <option value="">انتخاب سطح</option>
                   <option value="A1">A1</option>
                   <option value="A2">A2</option>
@@ -112,7 +118,12 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="courseBook">کتاب مرجع *</label>
-                <input id="courseBook" type="text" placeholder="نام کتاب" />
+                <input
+                  id="courseBook"
+                  type="text"
+                  placeholder="نام کتاب"
+                  required
+                />
               </div>
 
               <div class="form-group">
@@ -126,18 +137,22 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="courseDay">روز برگزاری *</label>
-                <select id="courseDay">
+                <select id="courseDay" required>
                   <option value="">انتخاب روز</option>
-                  <option>شنبه و دوشنبه</option>
-                  <option>یکشنبه و سه‌شنبه</option>
-                  <option>دوشنبه و چهارشنبه</option>
-                  <option>سه‌شنبه و پنجشنبه</option>
-                  <option>شنبه تا چهارشنبه</option>
+                  <option value="شنبه">شنبه</option>
+                  <option value="یکشنبه">یکشنبه</option>
+                  <option value="دوشنبه">دوشنبه</option>
+                  <option value="سه‌شنبه">سه‌شنبه</option>
+                  <option value="چهارشنبه">چهارشنبه</option>
+                  <option value="پنجشنبه">پنجشنبه</option>
+                  <option value="روز های فرد">روز های فرد</option>
+                  <option value="روز های زوج">روز های زوج</option>
                 </select>
               </div>
 
               <div class="form-group">
-                <label for="courseTime">ساعت برگزاری *</label>
+                <label>ساعت برگزاری *</label>
+
                 <div class="form-row">
                   <div class="form-group">
                     <label for="courseStart">ساعت شروع *</label>
@@ -155,7 +170,14 @@
             <div class="form-row">
               <div class="form-group">
                 <label for="courseCapacity">ظرفیت کلاس *</label>
-                <input id="courseCapacity" type="number" min="1" max="40" />
+                <input
+                  id="courseCapacity"
+                  type="number"
+                  min="1"
+                  max="40"
+                  placeholder="مثلاً ۲۰"
+                  required
+                />
               </div>
 
               <div class="form-group">
@@ -166,16 +188,22 @@
 
             <div class="form-group">
               <label for="courseDescription">توضیحات</label>
-              <textarea id="courseDescription" rows="3"></textarea>
+              <textarea
+                id="courseDescription"
+                rows="3"
+                placeholder="توضیحات تکمیلی درباره کلاس..."
+              ></textarea>
             </div>
 
             <div class="form-actions">
               <button type="reset" class="cancel-btn">پاک کردن فرم</button>
+
               <button type="submit" class="primary-btn">ثبت کلاس</button>
             </div>
           </form>
         </section>
 
+        <!-- Courses List -->
         <section class="content-section">
           <div class="section-header">
             <div>
@@ -184,6 +212,7 @@
             </div>
           </div>
 
+          <!-- Filters -->
           <div class="student-filters">
             <input
               id="courseSearch"
@@ -202,6 +231,7 @@
             </select>
           </div>
 
+          <!-- Courses Table -->
           <div class="table-container">
             <table>
               <thead>
@@ -216,6 +246,7 @@
                   <th>عملیات</th>
                 </tr>
               </thead>
+
               <tbody id="coursesTable"></tbody>
             </table>
           </div>
@@ -226,6 +257,8 @@
         </section>
       </main>
     </div>
+
+    <!-- Scripts -->
     <script src="../JS/access.js"></script>
     <script src="../JS/app.js"></script>
     <script src="../JS/courses.js"></script>

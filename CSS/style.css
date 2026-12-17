@@ -1,3 +1,7 @@
+/* =====================================
+   LINGUA - GLOBAL STYLES
+===================================== */
+
 /* Base */
 
 * {
@@ -47,7 +51,10 @@ a {
   text-decoration: none;
   color: inherit;
 }
-/* Main Layout */
+
+/* =====================================
+   MAIN DASHBOARD LAYOUT
+===================================== */
 
 .dashboard {
   display: flex;
@@ -61,10 +68,13 @@ a {
   padding: 30px 34px;
 }
 
-/* Sidebar */
+/* =====================================
+   SIDEBAR
+===================================== */
 
 .sidebar {
   width: var(--sidebar-width);
+  min-width: 0;
   min-height: 100vh;
   height: 100vh;
   position: sticky;
@@ -74,8 +84,7 @@ a {
   flex-direction: column;
   padding: 28px 17px 20px;
   overflow-y: auto;
-
-  background: #ffffff;
+  background: #fff;
   color: #171717;
   border-left: 1px solid var(--color-border);
 }
@@ -110,7 +119,7 @@ a {
   align-items: center;
   padding: 12px 14px;
   border-radius: 9px;
-  color: #666666;
+  color: #666;
   font-size: 13px;
   font-weight: 500;
   transition: var(--transition);
@@ -137,7 +146,9 @@ a {
   text-align: center;
 }
 
-/* Header */
+/* =====================================
+   HEADER
+===================================== */
 
 .topbar {
   display: flex;
@@ -146,7 +157,6 @@ a {
   gap: 20px;
   padding: 19px 24px;
   margin-bottom: 28px;
-
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
@@ -196,7 +206,23 @@ a {
   font-size: 11px;
 }
 
-/* Statistics */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.current-date {
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  padding: 9px 13px;
+  background: var(--color-surface-secondary);
+  border-radius: var(--radius-md);
+}
+
+/* =====================================
+   STATISTICS
+===================================== */
 
 .stats {
   display: grid;
@@ -239,7 +265,9 @@ a {
   font-size: 11px;
 }
 
-/* Content Sections */
+/* =====================================
+   CONTENT SECTIONS
+===================================== */
 
 .content-section {
   padding: 24px;
@@ -270,7 +298,16 @@ a {
   font-weight: 600;
 }
 
-/* Buttons */
+.section-description {
+  margin-top: 4px;
+  color: var(--color-text-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+/* =====================================
+   BUTTONS
+===================================== */
 
 .primary-btn {
   padding: 10px 17px;
@@ -289,7 +326,9 @@ a {
   transform: translateY(-1px);
 }
 
-/* Tables */
+/* =====================================
+   TABLES
+===================================== */
 
 .table-container {
   width: 100%;
@@ -326,14 +365,16 @@ tbody tr {
 }
 
 tbody tr:hover {
-  background: #f7f9fd;
+  background: #fafafa;
 }
 
 tbody tr:last-child td {
   border-bottom: none;
 }
 
-/* Status Labels */
+/* =====================================
+   STATUS LABELS
+===================================== */
 
 .status {
   display: inline-flex;
@@ -356,7 +397,9 @@ tbody tr:last-child td {
   color: var(--color-warning);
 }
 
-/* Registration Modal */
+/* =====================================
+   REGISTRATION MODAL
+===================================== */
 
 .modal {
   display: none;
@@ -463,7 +506,7 @@ tbody tr:last-child td {
 .form-group select:focus,
 .form-group textarea:focus {
   border-color: var(--color-primary);
-  box-shadow: 0 0 0 3px rgba(49, 87, 213, 0.09);
+  box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.09);
 }
 
 .form-group textarea {
@@ -510,7 +553,9 @@ tbody tr:last-child td {
   background: var(--color-surface-secondary);
 }
 
-/* Toast */
+/* =====================================
+   TOAST
+===================================== */
 
 .toast {
   position: fixed;
@@ -527,125 +572,9 @@ tbody tr:last-child td {
   pointer-events: none;
 }
 
-/* Responsive */
-
-@media (max-width: 1100px) {
-  .sidebar {
-    width: 220px;
-  }
-
-  .main-content {
-    padding: 24px 20px;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 768px) {
-  .dashboard {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    position: relative;
-    width: 100%;
-    height: auto;
-    min-height: auto;
-    padding: 18px;
-  }
-
-  .logo {
-    padding-bottom: 15px;
-  }
-
-  .menu {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-top: 15px;
-  }
-
-  .sidebar-footer {
-    display: none;
-  }
-
-  .main-content {
-    padding: 18px 14px;
-  }
-
-  .topbar {
-    padding: 16px;
-  }
-}
-
-@media (max-width: 480px) {
-  .stats {
-    grid-template-columns: 1fr;
-  }
-
-  .topbar {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .section-header {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .content-section {
-    padding: 17px;
-  }
-
-  .form-row {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .modal {
-    padding: 10px;
-  }
-
-  .modal-content {
-    max-height: 95vh;
-    padding: 18px;
-  }
-}
-
-/* Dashboard Header */
-
-.header-actions {
-  display: flex;
-  align-items: center;
-  gap: 25px;
-}
-
-.current-date {
-  color: var(--color-text-secondary);
-  font-size: 12px;
-  padding: 9px 13px;
-  background: var(--color-surface-secondary);
-  border-radius: var(--radius-md);
-}
-
-@media (max-width: 768px) {
-  .header-actions {
-    width: 100%;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-}
-
-/* Quick Actions */
-
-.section-description {
-  margin-top: 4px;
-  color: var(--color-text-secondary);
-  font-size: 11px;
-  font-weight: 400;
-}
+/* =====================================
+   QUICK ACTIONS
+===================================== */
 
 .quick-actions {
   display: grid;
@@ -699,19 +628,9 @@ tbody tr:last-child td {
   font-size: 10px;
 }
 
-@media (max-width: 1000px) {
-  .quick-actions {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 480px) {
-  .quick-actions {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* STUDENT MANAGEMENT */
+/* =====================================
+   STUDENT MANAGEMENT
+===================================== */
 
 .student-filters {
   display: flex;
@@ -778,14 +697,9 @@ tbody tr:last-child td {
 }
 
 /* =====================================
-   LINGUA - ENROLLMENT PAGE
+   ENROLLMENT PAGE
 ===================================== */
 
-/* =====================================
-   LINGUA - ENROLLMENT PAGE
-===================================== */
-
-/* Main layout */
 .dashboard-container {
   display: flex;
   flex-direction: row;
@@ -810,13 +724,11 @@ tbody tr:last-child td {
   margin: 0;
 }
 
-/* Header */
 .dashboard-container .topbar {
   margin: 0 0 18px;
   width: 100%;
 }
 
-/* Statistics */
 .dashboard-container .stats-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -833,7 +745,6 @@ tbody tr:last-child td {
   margin: 5px 0;
 }
 
-/* Content cards */
 .dashboard-container .content-card {
   width: 100%;
   min-width: 0;
@@ -852,6 +763,7 @@ tbody tr:last-child td {
 }
 
 /* Enrollment form */
+
 #enrollmentForm {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -906,7 +818,6 @@ tbody tr:last-child td {
   cursor: not-allowed;
 }
 
-/* Enrollment table */
 #enrollmentsTable {
   width: 100%;
 }
@@ -920,47 +831,9 @@ tbody tr:last-child td {
   white-space: nowrap;
 }
 
-/* Responsive */
-@media (max-width: 1000px) {
-  .dashboard-container .sidebar {
-    flex-basis: 220px;
-    width: 220px;
-    min-width: 220px;
-  }
-
-  .dashboard-container .main-content {
-    padding: 18px;
-  }
-}
-
-@media (max-width: 768px) {
-  .dashboard-container {
-    flex-direction: column;
-  }
-
-  .dashboard-container .sidebar {
-    width: 100%;
-    min-width: 0;
-    height: auto;
-    position: relative;
-  }
-
-  .dashboard-container .stats-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
-@media (max-width: 600px) {
-  #enrollmentForm {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-container .content-card {
-    padding: 15px;
-  }
-}
-
-/* GRADES PAGE */
+/* =====================================
+   GRADES PAGE
+===================================== */
 
 #gradeForm {
   display: flex;
@@ -1003,13 +876,9 @@ tbody tr:last-child td {
   font-family: var(--font-primary);
 }
 
-@media (max-width: 600px) {
-  #gradeForm .form-row {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* FINANCE PAGE */
+/* =====================================
+   FINANCE PAGE
+===================================== */
 
 #tuitionForm,
 #paymentForm {
@@ -1039,13 +908,9 @@ tbody tr:last-child td {
   font-family: var(--font-primary);
 }
 
-@media (max-width: 600px) {
-  #installmentFields {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* NOTIFICATIONS PAGE */
+/* =====================================
+   NOTIFICATIONS PAGE
+===================================== */
 
 #notificationForm {
   display: flex;
@@ -1080,39 +945,14 @@ tbody tr:last-child td {
   margin-left: 5px;
 }
 
-@media (max-width: 600px) {
-  #notificationForm .form-row {
-    grid-template-columns: 1fr;
-  }
-}
+/* =====================================
+   SCHEDULE PAGE
+===================================== */
 
-/* ENROLLMENT AND SCHEDULE PAGES */
-
-#enrollmentForm {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-#enrollmentForm select,
 #enrollmentSearch,
 #scheduleSearch,
 #scheduleDay {
   font-family: var(--font-primary);
-}
-
-.enrollment-info {
-  padding: 13px 16px;
-  margin-top: 5px;
-  border-radius: 9px;
-  background: #fce8ec;
-  color: #8f0019;
-  font-size: 12px;
-}
-
-#enrollmentSearch,
-#scheduleSearch,
-#scheduleDay {
   padding: 10px 13px;
   border: 1px solid var(--color-border);
   border-radius: 8px;
@@ -1125,6 +965,15 @@ tbody tr:last-child td {
 #scheduleSearch:focus,
 #scheduleDay:focus {
   border-color: var(--color-primary);
+}
+
+.enrollment-info {
+  padding: 13px 16px;
+  margin-top: 5px;
+  border-radius: 9px;
+  background: #fce8ec;
+  color: #8f0019;
+  font-size: 12px;
 }
 
 .schedule-filters {
@@ -1147,7 +996,109 @@ tbody tr:last-child td {
   white-space: nowrap;
 }
 
+/* =====================================
+   RESPONSIVE
+===================================== */
+
+@media (max-width: 1100px) {
+  .sidebar {
+    width: 220px;
+  }
+
+  .main-content {
+    padding: 24px 20px;
+  }
+
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1000px) {
+  .dashboard-container .sidebar {
+    flex-basis: 220px;
+    width: 220px;
+    min-width: 220px;
+  }
+
+  .dashboard-container .main-content {
+    padding: 18px;
+  }
+}
+
+@media (max-width: 768px) {
+  .dashboard {
+    flex-direction: column;
+  }
+
+  .sidebar {
+    position: relative;
+    width: 100%;
+    height: auto;
+    min-height: auto;
+    padding: 18px;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 15px;
+  }
+
+  .sidebar-footer {
+    display: none;
+  }
+
+  .main-content {
+    padding: 18px 14px;
+  }
+
+  .topbar {
+    padding: 16px;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .dashboard-container {
+    flex-direction: column;
+  }
+
+  .dashboard-container .sidebar {
+    width: 100%;
+    min-width: 0;
+    height: auto;
+    position: relative;
+  }
+
+  .dashboard-container .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 600px) {
+  #enrollmentForm {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-container .content-card {
+    padding: 15px;
+  }
+
+  #gradeForm .form-row,
+  #installmentFields,
+  #notificationForm .form-row {
+    grid-template-columns: 1fr;
+  }
+
   .schedule-filters {
     flex-direction: column;
   }
@@ -1155,5 +1106,42 @@ tbody tr:last-child td {
   .schedule-filters input,
   .schedule-filters select {
     width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  .stats {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .section-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .content-section {
+    padding: 17px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-content {
+    max-height: 95vh;
+    padding: 18px;
+  }
+
+  .quick-actions {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,8 +1,21 @@
+/* =====================================
+   LINGUA - TEACHER PANEL
+===================================== */
+
+/* =====================================
+   1. BASE & LAYOUT
+===================================== */
+
 .teacher-page {
   direction: rtl;
-  background: #f5f5f5;
-  color: #171717;
+  background: var(--color-background);
+  color: var(--color-text-primary);
+  font-family: var(--font-primary);
   min-height: 100vh;
+}
+
+.teacher-page * {
+  box-sizing: border-box;
 }
 
 .teacher-sidebar {
@@ -11,38 +24,55 @@
   right: 0;
   top: 0;
   bottom: 0;
-  background: #fff;
-  border-left: 1px solid #eaeaea;
+  background: var(--color-surface);
+  border-left: 1px solid var(--color-border);
   padding: 28px 18px;
   display: flex;
   flex-direction: column;
-  z-index: 10;
+  z-index: 100;
+  overflow-y: auto;
 }
+
+.teacher-main {
+  margin-right: 250px;
+  padding: 30px;
+  width: calc(100% - 250px);
+  max-width: 1600px;
+  min-width: 0;
+}
+
+/* =====================================
+   2. BRAND
+===================================== */
 
 .teacher-brand {
   font-size: 27px;
   font-weight: 900;
-  color: #d00024;
+  color: var(--color-primary);
   text-align: center;
   margin-bottom: 35px;
 }
 
+/* =====================================
+   3. TEACHER PROFILE
+===================================== */
+
 .teacher-profile {
   text-align: center;
   padding-bottom: 25px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .teacher-avatar {
   width: 58px;
   height: 58px;
   border-radius: 18px;
-  background: #fce8ec;
-  color: #d00024;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
   display: grid;
   place-items: center;
   font-size: 24px;
-  font-weight: bold;
+  font-weight: 700;
   margin: 0 auto 10px;
 }
 
@@ -52,9 +82,13 @@
 }
 
 .teacher-profile span {
-  color: #777;
+  color: var(--color-text-secondary);
   font-size: 11px;
 }
+
+/* =====================================
+   4. NAVIGATION
+===================================== */
 
 .teacher-nav {
   display: flex;
@@ -65,40 +99,45 @@
 
 .teacher-nav a {
   text-decoration: none;
-  color: #555;
+  color: var(--color-text-secondary);
   padding: 12px 14px;
   border-radius: 9px;
   font-size: 13px;
-  transition: 0.2s;
+  transition: var(--transition);
 }
 
 .teacher-nav a:hover,
 .teacher-nav a.active {
-  background: #fce8ec;
-  color: #d00024;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
 }
 
 .teacher-logout {
   margin-top: auto;
   border: 0;
-  background: #fff0f0;
-  color: #c62828;
+  background: var(--color-danger-light);
+  color: var(--color-danger);
   padding: 12px;
   border-radius: 9px;
   cursor: pointer;
   font-family: inherit;
+  font-size: 12px;
+  transition: var(--transition);
 }
 
-.teacher-main {
-  margin-right: 250px;
-  padding: 30px;
-  max-width: 1600px;
+.teacher-logout:hover {
+  background: var(--color-primary-light);
 }
+
+/* =====================================
+   5. TOPBAR
+===================================== */
 
 .teacher-topbar {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
   margin-bottom: 25px;
 }
 
@@ -107,29 +146,34 @@
 }
 
 .teacher-topbar p {
-  color: #777;
+  color: var(--color-text-secondary);
   font-size: 12px;
   margin-top: 5px;
 }
 
 .teacher-status {
-  background: #fce8ec;
-  color: #d00024;
-  border-radius: 20px;
+  background: var(--color-primary-light);
+  color: var(--color-primary);
+  border-radius: var(--radius-full);
   padding: 8px 14px;
   font-size: 12px;
+  white-space: nowrap;
 }
 
+/* =====================================
+   6. WELCOME SECTION
+===================================== */
+
 .teacher-welcome {
-  background: #fff;
-  border: 1px solid #eee;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 16px;
   padding: 30px;
   margin-bottom: 22px;
 }
 
 .teacher-welcome > div > span {
-  color: #d00024;
+  color: var(--color-primary);
   font-size: 12px;
 }
 
@@ -139,45 +183,55 @@
 }
 
 .teacher-welcome p {
-  color: #777;
+  color: var(--color-text-secondary);
   font-size: 13px;
 }
 
+/* =====================================
+   7. STATISTICS
+===================================== */
+
 .teacher-stats {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-bottom: 22px;
 }
 
-.teacher-stat-card,
-.teacher-section {
-  background: #fff;
-  border: 1px solid #eee;
+.teacher-stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   padding: 22px;
-}
-
-.teacher-stat-card {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
 }
 
 .teacher-stat-card span,
 .teacher-info-grid span {
-  color: #777;
+  color: var(--color-text-secondary);
   font-size: 12px;
 }
 
 .teacher-stat-card strong {
   font-size: 27px;
-  color: #d00024;
+  color: var(--color-primary);
 }
 
+/* =====================================
+   8. MAIN SECTIONS
+===================================== */
+
 .teacher-section {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  padding: 22px;
   margin-bottom: 22px;
   scroll-margin-top: 20px;
+  min-width: 0;
 }
 
 .teacher-section h2 {
@@ -185,9 +239,13 @@
   margin-bottom: 20px;
 }
 
+/* =====================================
+   9. TEACHER INFORMATION
+===================================== */
+
 .teacher-info-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 20px;
 }
 
@@ -195,15 +253,22 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .teacher-info-grid strong {
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
+
+/* =====================================
+   10. TABLES
+===================================== */
 
 .teacher-table-wrap {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .teacher-section table {
@@ -215,15 +280,29 @@
 .teacher-section th,
 .teacher-section td {
   padding: 13px 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
   text-align: right;
   font-size: 12px;
+  vertical-align: middle;
 }
 
 .teacher-section th {
-  color: #777;
+  color: var(--color-text-secondary);
+  background: #fafafa;
+  white-space: nowrap;
+}
+
+.teacher-section tbody tr:hover {
   background: #fafafa;
 }
+
+.teacher-section tbody tr:last-child td {
+  border-bottom: none;
+}
+
+/* =====================================
+   11. FORMS
+===================================== */
 
 .teacher-form {
   display: flex;
@@ -234,7 +313,7 @@
 
 .teacher-form label {
   font-size: 12px;
-  color: #555;
+  color: var(--color-text-secondary);
 }
 
 .teacher-form input,
@@ -242,11 +321,13 @@
 .teacher-form textarea {
   width: 100%;
   padding: 12px;
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--color-border-strong);
   border-radius: 9px;
-  background: #fff;
+  background: var(--color-surface);
   font-family: inherit;
   font-size: 13px;
+  color: var(--color-text-primary);
+  transition: var(--transition);
 }
 
 .teacher-form textarea {
@@ -254,22 +335,51 @@
   resize: vertical;
 }
 
+.teacher-form input:focus,
+.teacher-form select:focus,
+.teacher-form textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.08);
+}
+
 .teacher-form button {
-  background: #d00024;
-  color: #fff;
+  background: var(--color-primary);
+  color: white;
   border: 0;
   padding: 13px;
   border-radius: 9px;
   cursor: pointer;
   font-family: inherit;
+  font-size: 13px;
   margin-top: 8px;
+  transition: var(--transition);
 }
+
+.teacher-form button:hover {
+  background: var(--color-primary-hover);
+}
+
+/* =====================================
+   12. EMPTY STATES
+===================================== */
 
 .teacher-empty {
   text-align: center;
-  color: #888;
+  color: var(--color-text-muted);
   padding: 25px;
   font-size: 13px;
+}
+
+/* =====================================
+   13. ATTENDANCE
+===================================== */
+
+.teacher-attendance-list {
+  margin: 10px 0;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  overflow: hidden;
 }
 
 .teacher-attendance-row {
@@ -278,17 +388,58 @@
   justify-content: space-between;
   gap: 15px;
   padding: 12px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--color-border);
   font-size: 13px;
+}
+
+.teacher-attendance-row:last-child {
+  border-bottom: 0;
 }
 
 .teacher-attendance-row select {
   max-width: 150px;
+  cursor: pointer;
+  border: 1px solid var(--color-border-strong);
+  background: var(--color-surface);
+  padding: 9px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 12px;
 }
+
+/* =====================================
+   14. GRADES
+===================================== */
+
+.grade-average {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px;
+  background: var(--color-primary-light);
+  border: 1px solid #f5cbd3;
+  border-radius: 10px;
+  margin: 5px 0;
+}
+
+.grade-average span {
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+
+.grade-average strong {
+  color: var(--color-primary);
+  font-size: 20px;
+}
+
+/* =====================================
+   15. NOTIFICATIONS
+===================================== */
 
 .teacher-notice {
   padding: 15px;
-  border: 1px solid #eee;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   margin-bottom: 10px;
 }
@@ -300,9 +451,26 @@
 }
 
 .teacher-notice p {
-  color: #666;
+  color: var(--color-text-secondary);
   font-size: 12px;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
 }
+
+/* =====================================
+   16. ACCESSIBILITY
+===================================== */
+
+.teacher-nav a:focus-visible,
+.teacher-logout:focus-visible,
+.teacher-form button:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 3px;
+}
+
+/* =====================================
+   17. RESPONSIVE - TABLET
+===================================== */
 
 @media (max-width: 900px) {
   .teacher-main {
@@ -310,20 +478,38 @@
   }
 
   .teacher-info-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .teacher-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
+/* =====================================
+   18. RESPONSIVE - MOBILE
+===================================== */
+
 @media (max-width: 700px) {
   .teacher-sidebar {
-    position: static;
+    position: relative;
     width: 100%;
     height: auto;
+    padding: 20px 15px;
+    border-left: 0;
+    border-bottom: 1px solid var(--color-border);
+    overflow: visible;
+  }
+
+  .teacher-brand {
+    margin-bottom: 20px;
   }
 
   .teacher-nav {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-height: 220px;
+    overflow-y: auto;
   }
 
   .teacher-logout {
@@ -331,6 +517,7 @@
   }
 
   .teacher-main {
+    width: 100%;
     margin-right: 0;
     padding: 15px;
   }
@@ -343,107 +530,12 @@
     grid-template-columns: 1fr;
   }
 
+  .teacher-welcome {
+    padding: 22px;
+  }
+
   .teacher-welcome h1 {
     font-size: 20px;
-  }
-}
-
-/* =====================================
-   TEACHER PANEL - FINAL IMPROVEMENTS
-===================================== */
-
-/* Form focus */
-.teacher-form input:focus,
-.teacher-form select:focus,
-.teacher-form textarea:focus {
-  outline: none;
-  border-color: #d00024;
-  box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.08);
-}
-
-/* Buttons */
-.teacher-form button,
-.teacher-logout {
-  transition: 0.2s ease;
-}
-
-.teacher-form button:hover {
-  background: #ad001e;
-}
-
-.teacher-logout:hover {
-  background: #fce8ec;
-}
-
-/* Grade average */
-.grade-average {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 15px;
-  background: #fce8ec;
-  border: 1px solid #f5cbd3;
-  border-radius: 10px;
-  margin: 5px 0;
-}
-
-.grade-average span {
-  color: #555;
-  font-size: 13px;
-}
-
-.grade-average strong {
-  color: #d00024;
-  font-size: 20px;
-}
-
-/* Attendance list */
-.teacher-attendance-list {
-  margin: 10px 0;
-  border: 1px solid #eee;
-  border-radius: 10px;
-  overflow: hidden;
-}
-
-.teacher-attendance-row:last-child {
-  border-bottom: 0;
-}
-
-.teacher-attendance-row select {
-  cursor: pointer;
-  border: 1px solid #e5e5e5;
-  background: #fff;
-  padding: 9px;
-  border-radius: 8px;
-  font-family: inherit;
-}
-
-/* Tables */
-.teacher-section tbody tr:hover {
-  background: #fafafa;
-}
-
-/* Navigation */
-.teacher-nav a:focus-visible,
-.teacher-logout:focus-visible,
-.teacher-form button:focus-visible {
-  outline: 2px solid #d00024;
-  outline-offset: 3px;
-}
-
-/* Mobile improvements */
-@media (max-width: 700px) {
-  .teacher-sidebar {
-    padding: 20px 15px;
-  }
-
-  .teacher-brand {
-    margin-bottom: 20px;
-  }
-
-  .teacher-nav {
-    max-height: 220px;
-    overflow-y: auto;
   }
 
   .teacher-topbar {
@@ -463,5 +555,33 @@
 
   .teacher-form {
     max-width: 100%;
+  }
+
+  .teacher-section {
+    padding: 16px;
+  }
+}
+
+/* =====================================
+   19. RESPONSIVE - SMALL MOBILE
+===================================== */
+
+@media (max-width: 420px) {
+  .teacher-nav {
+    grid-template-columns: 1fr;
+  }
+
+  .teacher-topbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teacher-status {
+    align-self: flex-start;
+  }
+
+  .grade-average {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

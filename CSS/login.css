@@ -11,12 +11,17 @@
   flex-direction: column;
 }
 
+.login-page * {
+  box-sizing: border-box;
+}
+
 .login-header {
-  height: 75px;
+  min-height: 75px;
   padding: 0 7%;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
   background: white;
   border-bottom: 1px solid #eee;
 }
@@ -29,6 +34,7 @@
   color: #666;
   font-size: 12px;
   text-decoration: none;
+  transition: 0.2s;
 }
 
 .back-home:hover {
@@ -44,6 +50,8 @@
   align-items: center;
   gap: 75px;
 }
+
+/* Introduction */
 
 .login-intro h1 {
   font-size: 37px;
@@ -101,7 +109,10 @@
   font-size: 10px;
 }
 
+/* Login Box */
+
 .login-box {
+  min-width: 0;
   background: white;
   padding: 38px;
   border: 1px solid #eee;
@@ -122,6 +133,8 @@
   color: #888;
   font-size: 12px;
 }
+
+/* Form */
 
 #loginForm {
   display: flex;
@@ -156,7 +169,8 @@
 }
 
 .login-submit {
-  height: 49px;
+  width: 100%;
+  min-height: 49px;
   margin-top: 12px;
   background: #d00024;
   color: white;
@@ -173,11 +187,18 @@
   background: #ad001e;
 }
 
+.login-submit:focus-visible {
+  outline: 3px solid #d0002440;
+  outline-offset: 3px;
+}
+
 .login-message {
   font-size: 12px;
   min-height: 17px;
   color: #d00024;
 }
+
+/* Note */
 
 .login-note {
   margin-top: 25px;
@@ -189,6 +210,8 @@
   line-height: 2;
 }
 
+/* Footer */
+
 .login-footer {
   text-align: center;
   padding: 20px;
@@ -197,6 +220,8 @@
   border-top: 1px solid #eee;
   background: white;
 }
+
+/* Responsive */
 
 @media (max-width: 750px) {
   .login-main {
@@ -231,7 +256,24 @@
     padding: 0 15px;
   }
 
+  .login-header .brand {
+    font-size: 19px;
+  }
+
   .back-home {
     font-size: 10px;
+  }
+
+  .login-main {
+    width: calc(100% - 30px);
+    padding: 30px 0;
+  }
+
+  .login-box {
+    padding: 20px;
+  }
+
+  .login-intro h1 {
+    font-size: 25px;
   }
 }

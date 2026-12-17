@@ -878,11 +878,12 @@ function renderTeacherNotifications() {
 
     const message = document.createElement("p");
     message.textContent = notification.message || "";
-
     const date = document.createElement("small");
 
-    date.textContent = notification.createdAt
-      ? formatDate(String(notification.createdAt).slice(0, 10))
+    const notificationDate = notification.date || notification.createdAt || "";
+
+    date.textContent = notificationDate
+      ? formatDate(String(notificationDate).slice(0, 10))
       : "";
 
     item.append(title, message, date);

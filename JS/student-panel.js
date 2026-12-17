@@ -78,7 +78,9 @@ function refreshData() {
   notifications = getStorageData("notifications");
 
   student = students.find(
-    (item) => String(item.fileNumber) === String(currentUser.fileNumber),
+    (item) =>
+      String(item.fileNumber) === String(currentUser.fileNumber) &&
+      currentUser.role === "student",
   );
 }
 
@@ -459,10 +461,17 @@ function showNotifications() {
 
       const message = document.createElement("p");
       message.textContent = notification.message || "";
-
       const date = document.createElement("small");
-      date.textContent = notification.date || notification.createdAt || "";
+      const notificationDate =
+        notification.date || notification.createdAt || "";
 
+      if (notificationDate) {
+        const parsedDate = new Date(notificationDate);
+
+        date.textContent = !Number.isNaN(parsedDate.getTime())
+          ? new Intl.DateTimeFormat("fa-IR").format(parsedDate)
+          : notificationDate;
+      }
       article.append(title, message, date);
       container.appendChild(article);
     });

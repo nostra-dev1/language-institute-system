@@ -3,7 +3,7 @@
 ===================================== */
 
 // -------------------------------------
-// DOM Elements
+// 1. DOM Elements
 // -------------------------------------
 
 const tuitionForm = document.getElementById("tuitionForm");
@@ -16,47 +16,183 @@ const paymentTuitionSelect = document.getElementById("paymentTuition");
 const $ = (id) => document.getElementById(id);
 
 // -------------------------------------
-// Load Data
+// 2. User & Permissions
 // -------------------------------------
 
-let enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-let tuitions = JSON.parse(localStorage.getItem("tuitions")) || [];
-let payments = JSON.parse(localStorage.getItem("payments")) || [];
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+const currentUser = getCurrentUser();
+
+const canManageFinance = ["manager", "finance"].includes(currentUser.role);
+
+// -------------------------------------
+// 3. Data Management
+// -------------------------------------
+
+let enrollments = [];
+let students = [];
+let tuitions = [];
+let payments = [];
+
+function getStorageData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
+}
 
 function loadFinanceData() {
-  enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-  tuitions = JSON.parse(localStorage.getItem("tuitions")) || [];
-  payments = JSON.parse(localStorage.getItem("payments")) || [];
+  enrollments = getStorageData("enrollments");
+  students = getStorageData("students");
+  tuitions = getStorageData("tuitions");
+  payments = getStorageData("payments");
 }
 
+// Save both collections together.
+// If saving fails, restore the previous stored values.
 function saveFinance() {
-  localStorage.setItem("tuitions", JSON.stringify(tuitions));
-  localStorage.setItem("payments", JSON.stringify(payments));
+  const previousTuitions = localStorage.getItem("tuitions");
+  const previousPayments = localStorage.getItem("payments");
+
+  try {
+    localStorage.setItem("tuitions", JSON.stringify(tuitions));
+    localStorage.setItem("payments", JSON.stringify(payments));
+
+    return true;
+  } catch (error) {
+    console.error("Error saving finance data:", error);
+
+    try {
+      if (previousTuitions === null) {
+        localStorage.removeItem("tuitions");
+      } else {
+        localStorage.setItem("tuitions", previousTuitions);
+      }
+
+      if (previousPayments === null) {
+        localStorage.removeItem("payments");
+      } else {
+        localStorage.setItem("payments", previousPayments);
+      }
+    } catch (restoreError) {
+      console.error("Error restoring finance data:", restoreError);
+    }
+
+    alert("ذخیره اطلاعات مالی انجام نشد.");
+    return false;
+  }
 }
 
 // -------------------------------------
-// Helpers
+// 4. Helpers
 // -------------------------------------
+
+function normalizeDigits(value) {
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+
+  return String(value ?? "")
+    .replace(/[۰-۹]/g, (digit) => persianDigits.indexOf(digit))
+    .replace(/[٠-٩]/g, (digit) => arabicDigits.indexOf(digit));
+}
+
+function normalizeText(value) {
+  return normalizeDigits(value)
+    .trim()
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
+}
+
+function parseMoney(value) {
+  const normalized = normalizeDigits(value).replace(/,/g, "").trim();
+
+  if (!/^\d+$/.test(normalized)) {
+    return NaN;
+  }
+
+  const amount = Number(normalized);
+
+  return Number.isSafeInteger(amount) ? amount : NaN;
+}
 
 function formatMoney(value) {
-  return Number(value || 0).toLocaleString("fa-IR");
+  const amount = Number(value);
+
+  return Number.isFinite(amount) ? amount.toLocaleString("fa-IR") : "۰";
 }
 
 function generateTrackingCode() {
-  return "LG-" + Math.floor(100000 + Math.random() * 900000);
+  let code;
+
+  do {
+    code = `LG-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+  } while (payments.some((payment) => payment.trackingCode === code));
+
+  return code;
 }
 
-function getRemaining(tuition) {
-  return Math.max(0, Number(tuition.amount) - Number(tuition.paid));
+function generateId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function updateTuitionStatus(tuition) {
-  tuition.status =
-    Number(tuition.paid) >= Number(tuition.amount) ? "تسویه‌شده" : "بدهکار";
+function getTodayDate() {
+  return new Intl.DateTimeFormat("fa-IR").format(new Date());
+}
+
+function getStudentName(fileNumber, fallback = "") {
+  if (fallback) return fallback;
+
+  const student = students.find(
+    (item) => String(item.fileNumber) === String(fileNumber),
+  );
+
+  return student
+    ? `${student.firstName || ""} ${student.lastName || ""}`.trim()
+    : "-";
 }
 
 // -------------------------------------
-// Load Enrolled Students
+// 5. Payment Calculations
+// -------------------------------------
+
+function getPaidAmount(tuition) {
+  const recordedPayments = payments
+    .filter((payment) => String(payment.tuitionId) === String(tuition.id))
+    .reduce((sum, payment) => {
+      const amount = Number(payment.amount);
+      return sum + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+    }, 0);
+
+  // Keep compatibility with existing tuition records.
+  // Older records may have a paid amount without matching transactions.
+  return Math.max(Number(tuition.paid) || 0, recordedPayments);
+}
+
+function getRemaining(tuition) {
+  const amount = Number(tuition.amount) || 0;
+
+  return Math.max(0, amount - getPaidAmount(tuition));
+}
+
+function updateTuitionStatus(tuition) {
+  tuition.paid = getPaidAmount(tuition);
+
+  tuition.status =
+    tuition.paid >= Number(tuition.amount) ? "تسویه‌شده" : "بدهکار";
+}
+
+// -------------------------------------
+// 6. Load Enrolled Students
 // -------------------------------------
 
 function loadStudents() {
@@ -64,30 +200,38 @@ function loadStudents() {
 
   loadFinanceData();
 
+  const previousValue = studentSelect.value;
+
   studentSelect.innerHTML = '<option value="">انتخاب زبان‌آموز</option>';
 
   const uniqueStudents = new Map();
 
   enrollments.forEach((enrollment) => {
-    const fileNumber = String(enrollment.fileNumber);
+    const fileNumber = String(enrollment.fileNumber || "");
 
-    if (!uniqueStudents.has(fileNumber)) {
-      uniqueStudents.set(fileNumber, enrollment);
-    }
+    if (!fileNumber || uniqueStudents.has(fileNumber)) return;
+
+    uniqueStudents.set(fileNumber, enrollment);
   });
 
-  uniqueStudents.forEach((student) => {
+  uniqueStudents.forEach((enrollment) => {
     const option = document.createElement("option");
 
-    option.value = student.fileNumber;
-    option.textContent = `${student.studentName} - پرونده ${student.fileNumber}`;
+    option.value = enrollment.fileNumber;
+    option.textContent = `${getStudentName(enrollment.fileNumber, enrollment.studentName)} - پرونده ${enrollment.fileNumber}`;
 
     studentSelect.appendChild(option);
   });
+
+  if (
+    [...studentSelect.options].some((option) => option.value === previousValue)
+  ) {
+    studentSelect.value = previousValue;
+  }
 }
 
 // -------------------------------------
-// Load Courses For Selected Student
+// 7. Load Courses For Selected Student
 // -------------------------------------
 
 function loadStudentCourses() {
@@ -96,6 +240,7 @@ function loadStudentCourses() {
   loadFinanceData();
 
   const fileNumber = studentSelect.value;
+  const previousValue = courseSelect.value;
 
   courseSelect.innerHTML = '<option value="">انتخاب کلاس</option>';
 
@@ -107,26 +252,44 @@ function loadStudentCourses() {
     (enrollment) => String(enrollment.fileNumber) === String(fileNumber),
   );
 
+  const uniqueCourses = new Map();
+
   studentCourses.forEach((enrollment) => {
+    const courseId = String(enrollment.courseId);
+
+    if (!courseId || uniqueCourses.has(courseId)) return;
+
+    uniqueCourses.set(courseId, enrollment);
+  });
+
+  uniqueCourses.forEach((enrollment) => {
     const option = document.createElement("option");
 
     option.value = enrollment.courseId;
-    option.textContent = enrollment.courseName;
+    option.textContent = enrollment.courseName || "کلاس بدون نام";
 
     courseSelect.appendChild(option);
   });
 
-  courseSelect.disabled = studentCourses.length === 0;
+  courseSelect.disabled = uniqueCourses.size === 0;
+
+  if (
+    [...courseSelect.options].some((option) => option.value === previousValue)
+  ) {
+    courseSelect.value = previousValue;
+  }
 }
 
 // -------------------------------------
-// Load Unpaid Tuition Records
+// 8. Load Unpaid Tuition Records
 // -------------------------------------
 
 function loadPaymentTuitions() {
   if (!paymentTuitionSelect) return;
 
   loadFinanceData();
+
+  const previousValue = paymentTuitionSelect.value;
 
   paymentTuitionSelect.innerHTML = '<option value="">انتخاب پرونده</option>';
 
@@ -141,15 +304,28 @@ function loadPaymentTuitions() {
 
       paymentTuitionSelect.appendChild(option);
     });
+
+  if (
+    [...paymentTuitionSelect.options].some(
+      (option) => option.value === previousValue,
+    )
+  ) {
+    paymentTuitionSelect.value = previousValue;
+  }
 }
 
 // -------------------------------------
-// Register Tuition
+// 9. Register Tuition
 // -------------------------------------
 
 if (tuitionForm) {
   tuitionForm.addEventListener("submit", function (event) {
     event.preventDefault();
+
+    if (!canManageFinance) {
+      alert("شما اجازه ثبت شهریه را ندارید.");
+      return;
+    }
 
     loadFinanceData();
 
@@ -162,7 +338,7 @@ if (tuitionForm) {
         String(item.courseId) === String(courseId),
     );
 
-    const amount = Number($("tuitionAmount")?.value);
+    const amount = parseMoney($("tuitionAmount")?.value);
     const plan = $("paymentPlan")?.value;
 
     if (
@@ -173,6 +349,11 @@ if (tuitionForm) {
       amount <= 0
     ) {
       alert("اطلاعات شهریه را بررسی کنید.");
+      return;
+    }
+
+    if (!["full", "installment"].includes(plan)) {
+      alert("روش پرداخت معتبر نیست.");
       return;
     }
 
@@ -192,9 +373,9 @@ if (tuitionForm) {
     let installmentCount = 1;
 
     if (plan === "installment") {
-      installmentCount = Number($("installmentCount")?.value);
+      installmentCount = parseMoney($("installmentCount")?.value);
 
-      firstPayment = Number($("firstPayment")?.value);
+      firstPayment = parseMoney($("firstPayment")?.value);
 
       if (
         !Number.isInteger(installmentCount) ||
@@ -209,12 +390,12 @@ if (tuitionForm) {
       }
     }
 
-    const tuitionId = Date.now();
+    const tuitionId = generateId();
 
     const tuition = {
       id: tuitionId,
       fileNumber,
-      studentName: enrollment.studentName,
+      studentName: getStudentName(fileNumber, enrollment.studentName),
       courseId,
       courseName: enrollment.courseName,
       amount,
@@ -227,26 +408,40 @@ if (tuitionForm) {
 
     tuitions.push(tuition);
 
-    // Save initial payment
+    // Save initial payment as a separate transaction.
     if (firstPayment > 0) {
       payments.push({
-        id: tuitionId + 1,
+        id: generateId(),
         tuitionId,
         studentName: tuition.studentName,
         amount: firstPayment,
         method: "پرداخت اولیه",
-        date: new Date().toLocaleDateString("fa-IR"),
+        date: getTodayDate(),
         trackingCode: generateTrackingCode(),
         description: "پرداخت اولیه شهریه",
       });
     }
 
-    saveFinance();
+    if (!saveFinance()) {
+      tuitions.pop();
+
+      if (firstPayment > 0) {
+        payments.pop();
+      }
+
+      return;
+    }
 
     tuitionForm.reset();
 
     if ($("installmentFields")) {
       $("installmentFields").style.display = "none";
+    }
+
+    if (courseSelect) {
+      courseSelect.innerHTML =
+        '<option value="">ابتدا زبان‌آموز را انتخاب کنید</option>';
+      courseSelect.disabled = true;
     }
 
     loadStudents();
@@ -258,12 +453,17 @@ if (tuitionForm) {
 }
 
 // -------------------------------------
-// Register Payment
+// 10. Register Payment
 // -------------------------------------
 
 if (paymentForm) {
   paymentForm.addEventListener("submit", function (event) {
     event.preventDefault();
+
+    if (!canManageFinance) {
+      alert("شما اجازه ثبت پرداخت را ندارید.");
+      return;
+    }
 
     loadFinanceData();
 
@@ -273,7 +473,7 @@ if (paymentForm) {
       (item) => String(item.id) === String(tuitionId),
     );
 
-    const amount = Number($("paymentAmount")?.value);
+    const amount = parseMoney($("paymentAmount")?.value);
     const method = $("paymentMethod")?.value;
 
     if (!tuition || !Number.isSafeInteger(amount) || amount <= 0 || !method) {
@@ -293,24 +493,29 @@ if (paymentForm) {
       return;
     }
 
-    // Update tuition
-    tuition.paid = Number(tuition.paid) + amount;
+    const previousPaid = tuition.paid;
 
+    tuition.paid = getPaidAmount(tuition) + amount;
     updateTuitionStatus(tuition);
 
-    // Create payment record
-    payments.push({
-      id: Date.now(),
+    const payment = {
+      id: generateId(),
       tuitionId: tuition.id,
       studentName: tuition.studentName,
       amount,
       method,
-      date: new Date().toLocaleDateString("fa-IR"),
+      date: getTodayDate(),
       trackingCode: generateTrackingCode(),
       description: $("paymentDescription")?.value.trim() || "",
-    });
+    };
 
-    saveFinance();
+    payments.push(payment);
+
+    if (!saveFinance()) {
+      tuition.paid = previousPaid;
+      payments.pop();
+      return;
+    }
 
     paymentForm.reset();
 
@@ -322,7 +527,7 @@ if (paymentForm) {
 }
 
 // -------------------------------------
-// Render Finance Tables
+// 11. Render Finance Tables
 // -------------------------------------
 
 function renderFinance() {
@@ -334,35 +539,39 @@ function renderFinance() {
 
   if (!tuitionTable || !paymentsTable) return;
 
-  const search = String(searchInput?.value || "")
-    .trim()
-    .toLowerCase();
+  const search = normalizeText(searchInput?.value || "");
 
   tuitionTable.innerHTML = "";
   paymentsTable.innerHTML = "";
 
   // Tuition Records
   const filtered = tuitions.filter((tuition) => {
-    const studentName = String(tuition.studentName || "").toLowerCase();
+    const studentName = normalizeText(tuition.studentName);
+    const fileNumber = normalizeText(tuition.fileNumber);
+    const courseName = normalizeText(tuition.courseName);
 
     return (
       studentName.includes(search) ||
-      String(tuition.fileNumber || "").includes(search)
+      fileNumber.includes(search) ||
+      courseName.includes(search)
     );
   });
 
   filtered.forEach((tuition) => {
     const row = document.createElement("tr");
 
+    const paid = getPaidAmount(tuition);
     const remaining = getRemaining(tuition);
+
+    const status = remaining === 0 ? "تسویه‌شده" : "بدهکار";
 
     const values = [
       tuition.studentName || "-",
       tuition.courseName || "-",
       formatMoney(tuition.amount),
-      formatMoney(tuition.paid),
+      formatMoney(paid),
       formatMoney(remaining),
-      tuition.status || "بدهکار",
+      status,
     ];
 
     values.forEach((value, index) => {
@@ -419,40 +628,51 @@ function renderFinance() {
   }
 
   // Financial Statistics
+  const totalAmount = tuitions.reduce(
+    (sum, tuition) => sum + (Number(tuition.amount) || 0),
+    0,
+  );
+
+  const totalPaidAmount = tuitions.reduce(
+    (sum, tuition) => sum + getPaidAmount(tuition),
+    0,
+  );
+
+  const totalDebtAmount = tuitions.reduce(
+    (sum, tuition) => sum + getRemaining(tuition),
+    0,
+  );
+
   if ($("totalTuition")) {
-    $("totalTuition").textContent = formatMoney(
-      tuitions.reduce((sum, tuition) => sum + Number(tuition.amount || 0), 0),
-    );
+    $("totalTuition").textContent = formatMoney(totalAmount);
   }
 
   if ($("totalPaid")) {
-    $("totalPaid").textContent = formatMoney(
-      tuitions.reduce((sum, tuition) => sum + Number(tuition.paid || 0), 0),
-    );
+    $("totalPaid").textContent = formatMoney(totalPaidAmount);
   }
 
   if ($("totalDebt")) {
-    $("totalDebt").textContent = formatMoney(
-      tuitions.reduce((sum, tuition) => sum + getRemaining(tuition), 0),
-    );
+    $("totalDebt").textContent = formatMoney(totalDebtAmount);
   }
 }
 
 // -------------------------------------
-// Installment Fields
+// 12. Installment Fields
 // -------------------------------------
 
 if ($("paymentPlan")) {
   $("paymentPlan").addEventListener("change", function () {
-    if ($("installmentFields")) {
-      $("installmentFields").style.display =
+    const installmentFields = $("installmentFields");
+
+    if (installmentFields) {
+      installmentFields.style.display =
         this.value === "installment" ? "grid" : "none";
     }
   });
 }
 
 // -------------------------------------
-// Event Listeners
+// 13. Event Listeners
 // -------------------------------------
 
 if (studentSelect) {
@@ -464,9 +684,34 @@ if ($("financeSearch")) {
 }
 
 // -------------------------------------
-// Initialize Finance
+// 14. Storage Synchronization
 // -------------------------------------
 
-loadStudents();
-loadPaymentTuitions();
-renderFinance();
+window.addEventListener("storage", function (event) {
+  if (
+    ["enrollments", "students", "tuitions", "payments", null].includes(
+      event.key,
+    )
+  ) {
+    loadStudents();
+    loadStudentCourses();
+    loadPaymentTuitions();
+    renderFinance();
+  }
+});
+
+// -------------------------------------
+// 15. Initialize Finance
+// -------------------------------------
+
+if (!canManageFinance) {
+  if (tuitionForm) tuitionForm.style.display = "none";
+  if (paymentForm) paymentForm.style.display = "none";
+
+  alert("شما اجازه ثبت و مدیریت امور مالی را ندارید.");
+} else {
+  loadFinanceData();
+  loadStudents();
+  loadPaymentTuitions();
+  renderFinance();
+}

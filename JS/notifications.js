@@ -2,41 +2,130 @@
    LINGUA - NOTIFICATIONS
 ===================================== */
 
+// -------------------------------------
+// 1. DOM Elements
+// -------------------------------------
+
 const notificationForm = document.getElementById("notificationForm");
 const notificationsTable = document.getElementById("notificationsTable");
 
-// Load notifications safely
+const $ = (id) => document.getElementById(id);
+
+// -------------------------------------
+// 2. User & Permissions
+// -------------------------------------
+
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
+const currentUser = getCurrentUser();
+
+const canManageNotifications = ["manager", "it"].includes(currentUser.role);
+
+// -------------------------------------
+// 3. Data Management
+// -------------------------------------
+
 function getNotifications() {
   try {
     const data = JSON.parse(localStorage.getItem("notifications"));
     return Array.isArray(data) ? data : [];
   } catch (error) {
+    console.error("Error loading notifications:", error);
     return [];
   }
 }
 
 let notifications = getNotifications();
 
-// Save notifications
 function saveNotifications() {
-  localStorage.setItem("notifications", JSON.stringify(notifications));
+  try {
+    localStorage.setItem("notifications", JSON.stringify(notifications));
+
+    return true;
+  } catch (error) {
+    console.error("Error saving notifications:", error);
+    alert("ذخیره اطلاعیه انجام نشد.");
+    return false;
+  }
 }
 
-// Render notifications
+// -------------------------------------
+// 4. Helpers
+// -------------------------------------
+
+function normalizeDigits(value) {
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+
+  return String(value ?? "")
+    .replace(/[۰-۹]/g, (digit) => persianDigits.indexOf(digit))
+    .replace(/[٠-٩]/g, (digit) => arabicDigits.indexOf(digit));
+}
+
+function normalizeText(value) {
+  return normalizeDigits(value)
+    .trim()
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
+}
+
+function generateNotificationId() {
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function getAudienceLabel(audience) {
+  const labels = {
+    all: "همه کاربران",
+    student: "زبان‌آموزان",
+    teacher: "اساتید",
+  };
+
+  return labels[audience] || "نامشخص";
+}
+
+function isValidNotification(notification) {
+  return (
+    notification &&
+    typeof notification.title === "string" &&
+    typeof notification.message === "string" &&
+    notification.title.trim().length > 0 &&
+    notification.message.trim().length > 0
+  );
+}
+
+// -------------------------------------
+// 5. Render Notifications
+// -------------------------------------
+
 function renderNotifications() {
   if (!notificationsTable) return;
 
-  // Refresh data
   notifications = getNotifications();
 
-  const searchInput = document.getElementById("notificationSearch");
-  const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  const searchInput = $("notificationSearch");
+  const search = normalizeText(searchInput?.value || "");
 
   const filtered = notifications.filter((notification) => {
-    const title = String(notification.title || "").toLowerCase();
-    const message = String(notification.message || "").toLowerCase();
+    const searchableValues = [
+      notification.title,
+      notification.message,
+      notification.audienceLabel,
+      getAudienceLabel(notification.audience),
+      notification.channel,
+      notification.priority,
+      notification.status,
+    ];
 
-    return title.includes(search) || message.includes(search);
+    return searchableValues.some((value) =>
+      normalizeText(value || "").includes(search),
+    );
   });
 
   notificationsTable.innerHTML = "";
@@ -49,11 +138,11 @@ function renderNotifications() {
 
       const values = [
         notification.title || "-",
-        notification.audienceLabel || "-",
+        notification.audienceLabel || getAudienceLabel(notification.audience),
         notification.channel || "-",
         notification.priority || "-",
         notification.date || "-",
-        notification.status || "-",
+        notification.status || "منتشرشده",
       ];
 
       values.forEach((value, index) => {
@@ -61,8 +150,10 @@ function renderNotifications() {
 
         if (index === 5) {
           const badge = document.createElement("span");
+
           badge.className = "status active-status";
           badge.textContent = value;
+
           cell.appendChild(badge);
         } else {
           cell.textContent = value;
@@ -71,93 +162,163 @@ function renderNotifications() {
         row.appendChild(cell);
       });
 
+      // ---------------------------------
+      // Actions
+      // ---------------------------------
+
       const actions = document.createElement("td");
       actions.className = "student-actions";
 
       const viewButton = document.createElement("button");
+
+      viewButton.type = "button";
       viewButton.className = "view-btn";
       viewButton.textContent = "مشاهده";
 
-      viewButton.onclick = () => {
-        alert(
-          `عنوان: ${notification.title || "-"}\n\n${notification.message || "-"}`,
-        );
-      };
+      viewButton.addEventListener("click", () => {
+        viewNotification(notification.id);
+      });
 
-      const deleteButton = document.createElement("button");
-      deleteButton.className = "delete-btn";
-      deleteButton.textContent = "حذف";
+      actions.appendChild(viewButton);
 
-      deleteButton.onclick = () => {
-        deleteNotification(notification.id);
-      };
+      if (canManageNotifications) {
+        const deleteButton = document.createElement("button");
 
-      actions.append(viewButton, deleteButton);
+        deleteButton.type = "button";
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "حذف";
+
+        deleteButton.addEventListener("click", () => {
+          deleteNotification(notification.id);
+        });
+
+        actions.appendChild(deleteButton);
+      }
+
       row.appendChild(actions);
-
       notificationsTable.appendChild(row);
     });
 
-  // Empty message
-  const emptyMessage = document.getElementById("emptyNotifications");
+  // ---------------------------------
+  // Empty Message
+  // ---------------------------------
+
+  const emptyMessage = $("emptyNotifications");
 
   if (emptyMessage) {
     emptyMessage.style.display = filtered.length ? "none" : "block";
   }
 
+  // ---------------------------------
   // Statistics
-  const totalElement = document.getElementById("totalNotifications");
-  const studentElement = document.getElementById("studentNotifications");
-  const teacherElement = document.getElementById("teacherNotifications");
+  // ---------------------------------
+
+  const totalElement = $("totalNotifications");
+  const studentElement = $("studentNotifications");
+  const teacherElement = $("teacherNotifications");
 
   if (totalElement) {
-    totalElement.textContent = notifications.length;
+    totalElement.textContent = notifications.length.toLocaleString("fa-IR");
   }
 
   if (studentElement) {
-    studentElement.textContent = notifications.filter(
-      (n) => n.audience === "student" || n.audience === "all",
+    const count = notifications.filter(
+      (notification) =>
+        notification.audience === "student" || notification.audience === "all",
     ).length;
+
+    studentElement.textContent = count.toLocaleString("fa-IR");
   }
 
   if (teacherElement) {
-    teacherElement.textContent = notifications.filter(
-      (n) => n.audience === "teacher" || n.audience === "all",
+    const count = notifications.filter(
+      (notification) =>
+        notification.audience === "teacher" || notification.audience === "all",
     ).length;
+
+    teacherElement.textContent = count.toLocaleString("fa-IR");
   }
 }
 
-// Create notification
+// -------------------------------------
+// 6. View Notification
+// -------------------------------------
+
+function viewNotification(id) {
+  const notification = getNotifications().find(
+    (item) => String(item.id) === String(id),
+  );
+
+  if (!notification) {
+    alert("اطلاعیه موردنظر پیدا نشد.");
+    return;
+  }
+
+  alert(
+    `عنوان: ${notification.title || "-"}\n\n` +
+      `مخاطب: ${notification.audienceLabel || getAudienceLabel(notification.audience)}\n\n` +
+      `اولویت: ${notification.priority || "-"}\n\n` +
+      `متن اطلاعیه:\n${notification.message || "-"}`,
+  );
+}
+
+// -------------------------------------
+// 7. Create Notification
+// -------------------------------------
+
 if (notificationForm) {
   notificationForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    const title = document.getElementById("notificationTitle").value.trim();
+    if (!canManageNotifications) {
+      alert("شما اجازه ایجاد اطلاعیه را ندارید.");
+      return;
+    }
 
-    const audience = document.getElementById("notificationAudience").value;
-    const channel = document.getElementById("notificationChannel").value;
-    const priority = document.getElementById("notificationPriority").value;
+    const title = $("notificationTitle")?.value.trim() || "";
 
-    const message = document.getElementById("notificationMessage").value.trim();
+    const audience = $("notificationAudience")?.value;
+    const channel = $("notificationChannel")?.value;
+    const priority = $("notificationPriority")?.value;
+
+    const message = $("notificationMessage")?.value.trim() || "";
 
     if (!title || !message) {
       alert("عنوان و متن اطلاعیه الزامی است.");
       return;
     }
 
-    const audienceLabels = {
-      all: "همه کاربران",
-      student: "زبان‌آموزان",
-      teacher: "اساتید",
-    };
+    if (title.length > 100 || message.length > 1000) {
+      alert("طول عنوان یا متن اطلاعیه بیشتر از حد مجاز است.");
+      return;
+    }
+
+    const validAudiences = ["all", "student", "teacher"];
+
+    const validChannels = [
+      "داخل سامانه",
+      "SMS (شبیه‌سازی)",
+      "Email (شبیه‌سازی)",
+    ];
+
+    const validPriorities = ["عادی", "مهم", "فوری"];
+
+    if (
+      !validAudiences.includes(audience) ||
+      !validChannels.includes(channel) ||
+      !validPriorities.includes(priority)
+    ) {
+      alert("اطلاعات اطلاعیه معتبر نیست.");
+      return;
+    }
 
     const now = new Date();
 
     const notification = {
-      id: Date.now(),
+      id: generateNotificationId(),
       title,
       audience,
-      audienceLabel: audienceLabels[audience] || "همه کاربران",
+      audienceLabel: getAudienceLabel(audience),
       channel,
       priority,
       message,
@@ -167,42 +328,92 @@ if (notificationForm) {
     };
 
     notifications = getNotifications();
+
     notifications.push(notification);
 
-    saveNotifications();
+    if (!saveNotifications()) {
+      notifications.pop();
+      return;
+    }
 
     notificationForm.reset();
+
     renderNotifications();
 
     alert("اطلاعیه با موفقیت ثبت شد.");
   });
 }
 
-// Delete notification
-function deleteNotification(id) {
-  if (!confirm("آیا از حذف این اطلاعیه مطمئن هستید؟")) return;
+// -------------------------------------
+// 8. Delete Notification
+// -------------------------------------
 
-  notifications = getNotifications().filter(
-    (notification) => notification.id !== id,
+function deleteNotification(id) {
+  if (!canManageNotifications) {
+    alert("شما اجازه حذف اطلاعیه را ندارید.");
+    return;
+  }
+
+  const confirmed = confirm("آیا از حذف این اطلاعیه مطمئن هستید؟");
+
+  if (!confirmed) return;
+
+  const currentNotifications = getNotifications();
+
+  const updatedNotifications = currentNotifications.filter(
+    (notification) => String(notification.id) !== String(id),
   );
 
-  saveNotifications();
+  if (updatedNotifications.length === currentNotifications.length) {
+    alert("اطلاعیه موردنظر پیدا نشد.");
+    return;
+  }
+
+  const previousNotifications = notifications;
+
+  notifications = updatedNotifications;
+
+  if (!saveNotifications()) {
+    notifications = previousNotifications;
+    return;
+  }
+
   renderNotifications();
+
+  alert("اطلاعیه با موفقیت حذف شد.");
 }
 
-// Search
-const notificationSearch = document.getElementById("notificationSearch");
+// -------------------------------------
+// 9. Search
+// -------------------------------------
+
+const notificationSearch = $("notificationSearch");
 
 if (notificationSearch) {
   notificationSearch.addEventListener("input", renderNotifications);
 }
 
-// Update when data changes in another tab
+// -------------------------------------
+// 10. Storage Synchronization
+// -------------------------------------
+
 window.addEventListener("storage", function (event) {
-  if (event.key === "notifications") {
+  if (event.key === "notifications" || event.key === null) {
+    notifications = getNotifications();
     renderNotifications();
   }
 });
 
-// Initial render
+// -------------------------------------
+// 11. Permissions
+// -------------------------------------
+
+if (!canManageNotifications && notificationForm) {
+  notificationForm.style.display = "none";
+}
+
+// -------------------------------------
+// 12. Initialize
+// -------------------------------------
+
 renderNotifications();

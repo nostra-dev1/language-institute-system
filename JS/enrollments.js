@@ -1,28 +1,141 @@
+/* =====================================
+   LINGUA - ENROLLMENTS
+===================================== */
+
+// -------------------------------------
+// 1. DOM Elements
+// -------------------------------------
+
 const enrollmentForm = document.getElementById("enrollmentForm");
 const studentSelect = document.getElementById("enrollmentStudent");
 const courseSelect = document.getElementById("enrollmentCourse");
 const enrollmentsTable = document.getElementById("enrollmentsTable");
 
+const enrollmentInfo = document.getElementById("enrollmentInfo");
+const enrollmentSearch = document.getElementById("enrollmentSearch");
+const emptyEnrollments = document.getElementById("emptyEnrollments");
+
+const totalEnrollments = document.getElementById("totalEnrollments");
+const availableClasses = document.getElementById("availableClasses");
+const remainingSeats = document.getElementById("remainingSeats");
+
+// -------------------------------------
+// 2. Access Control
+// -------------------------------------
+
+const currentUser = (() => {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch (error) {
+    return {};
+  }
+})();
+
+const allowedRoles = ["manager", "academic", "reception"];
+
+const canManageEnrollments = allowedRoles.includes(currentUser.role);
+
+if (!canManageEnrollments) {
+  if (enrollmentForm) {
+    enrollmentForm.style.display = "none";
+  }
+
+  if (enrollmentSearch) {
+    enrollmentSearch.style.display = "none";
+  }
+}
+
+// -------------------------------------
+// 3. Data Management
+// -------------------------------------
+
 let students = [];
 let courses = [];
 let enrollments = [];
 
-// Load data
+function getStorageData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
+}
+
 function loadData() {
-  students = JSON.parse(localStorage.getItem("students")) || [];
-  courses = JSON.parse(localStorage.getItem("courses")) || [];
-  enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
+  students = getStorageData("students");
+  courses = getStorageData("courses");
+  enrollments = getStorageData("enrollments");
 }
 
-// Save data
 function saveData() {
-  localStorage.setItem("enrollments", JSON.stringify(enrollments));
-  localStorage.setItem("courses", JSON.stringify(courses));
+  try {
+    localStorage.setItem("enrollments", JSON.stringify(enrollments));
+    localStorage.setItem("courses", JSON.stringify(courses));
+
+    return true;
+  } catch (error) {
+    console.error("Error saving enrollment data:", error);
+    alert("ذخیره اطلاعات با مشکل مواجه شد.");
+    return false;
+  }
 }
 
-// Convert time to minutes
+// -------------------------------------
+// 4. Helpers
+// -------------------------------------
+
+function normalizeDigits(value) {
+  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
+  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+
+  return String(value ?? "")
+    .replace(/[۰-۹]/g, (digit) => persianDigits.indexOf(digit))
+    .replace(/[٠-٩]/g, (digit) => arabicDigits.indexOf(digit));
+}
+
+function normalizeText(value) {
+  return String(value ?? "")
+    .trim()
+    .toLowerCase()
+    .replace(/ي/g, "ی")
+    .replace(/ك/g, "ک");
+}
+
+function getStudentName(student) {
+  return `${student.firstName || ""} ${student.lastName || ""}`.trim();
+}
+
+function getCourseById(courseId) {
+  return courses.find((course) => String(course.id) === String(courseId));
+}
+
+function getEnrollmentCount(courseId) {
+  return enrollments.filter(
+    (enrollment) => String(enrollment.courseId) === String(courseId),
+  ).length;
+}
+
+function getRemainingCapacity(course) {
+  const capacity = Number(course.capacity) || 0;
+
+  return Math.max(0, capacity - getEnrollmentCount(course.id));
+}
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("fa-IR");
+}
+
+// -------------------------------------
+// 5. Time Helpers
+// -------------------------------------
+
 function timeToMinutes(time) {
-  if (!time || !time.includes(":")) return null;
+  if (!time || !/^\d{2}:\d{2}$/.test(time)) {
+    return null;
+  }
 
   const [hours, minutes] = time.split(":").map(Number);
 
@@ -40,25 +153,33 @@ function timeToMinutes(time) {
   return hours * 60 + minutes;
 }
 
-// Check student schedule conflicts
+// -------------------------------------
+// 6. Schedule Conflict
+// -------------------------------------
+
 function hasScheduleConflict(fileNumber, newCourse) {
   const newStart = timeToMinutes(newCourse.startTime);
   const newEnd = timeToMinutes(newCourse.endTime);
 
   if (newStart === null || newEnd === null || newStart >= newEnd) {
-    return false;
+    return true;
   }
 
   return enrollments.some((enrollment) => {
-    if (Number(enrollment.fileNumber) !== Number(fileNumber)) {
+    if (
+      String(enrollment.fileNumber) !== String(fileNumber) ||
+      String(enrollment.courseId) === String(newCourse.id)
+    ) {
       return false;
     }
 
-    const existingCourse = courses.find(
-      (course) => Number(course.id) === Number(enrollment.courseId),
-    );
+    const existingCourse = getCourseById(enrollment.courseId);
 
-    if (!existingCourse || existingCourse.day !== newCourse.day) {
+    if (!existingCourse) {
+      return false;
+    }
+
+    if (existingCourse.day !== newCourse.day) {
       return false;
     }
 
@@ -73,92 +194,141 @@ function hasScheduleConflict(fileNumber, newCourse) {
   });
 }
 
-// Load students who have completed placement
+// -------------------------------------
+// 7. Load Students
+// -------------------------------------
+
 function loadStudents() {
+  if (!studentSelect) return;
+
   loadData();
+
+  const previousValue = studentSelect.value;
 
   studentSelect.innerHTML = '<option value="">انتخاب زبان‌آموز</option>';
 
-  students
-    .filter((student) => student.level && student.level !== "تعیین‌نشده")
-    .forEach((student) => {
-      const option = document.createElement("option");
+  const eligibleStudents = students
+    .filter(
+      (student) =>
+        student.fileNumber && student.level && student.level !== "تعیین‌نشده",
+    )
+    .sort((a, b) => getStudentName(a).localeCompare(getStudentName(b), "fa"));
 
-      option.value = student.fileNumber;
-      option.textContent = `${student.firstName} ${student.lastName} - سطح ${student.level}`;
+  eligibleStudents.forEach((student) => {
+    const option = document.createElement("option");
 
-      studentSelect.appendChild(option);
-    });
+    option.value = student.fileNumber;
+    option.textContent = `${getStudentName(student)} - سطح ${student.level}`;
+
+    studentSelect.appendChild(option);
+  });
+
+  if (
+    previousValue &&
+    eligibleStudents.some(
+      (student) => String(student.fileNumber) === previousValue,
+    )
+  ) {
+    studentSelect.value = previousValue;
+  }
 }
 
-// Load suitable classes for selected student
+// -------------------------------------
+// 8. Load Suitable Courses
+// -------------------------------------
+
 function loadCourses() {
+  if (!courseSelect || !studentSelect) return;
+
   loadData();
 
-  const fileNumber = Number(studentSelect.value);
+  const fileNumber = studentSelect.value;
 
-  const student = students.find((s) => Number(s.fileNumber) === fileNumber);
+  const student = students.find(
+    (item) => String(item.fileNumber) === String(fileNumber),
+  );
 
   courseSelect.innerHTML = '<option value="">انتخاب کلاس</option>';
 
   courseSelect.disabled = true;
 
   if (!student) {
-    document.getElementById("enrollmentInfo").textContent =
-      "ابتدا زبان‌آموز را انتخاب کن.";
+    if (enrollmentInfo) {
+      enrollmentInfo.textContent = "ابتدا زبان‌آموز را انتخاب کنید.";
+    }
+
     return;
   }
 
-  const availableCourses = courses.filter((course) => {
+  const suitableCourses = courses.filter((course) => {
+    const correctLevel = course.level === student.level;
+
+    const active = course.status === "فعال";
+
+    const hasCapacity = getRemainingCapacity(course) > 0;
+
     const alreadyEnrolled = enrollments.some(
       (enrollment) =>
-        Number(enrollment.fileNumber) === fileNumber &&
-        Number(enrollment.courseId) === Number(course.id),
+        String(enrollment.fileNumber) === String(fileNumber) &&
+        String(enrollment.courseId) === String(course.id),
     );
 
+    const scheduleConflict = hasScheduleConflict(fileNumber, course);
+
     return (
-      course.level === student.level &&
-      course.status === "فعال" &&
-      (Number(course.enrolled) || 0) < Number(course.capacity) &&
+      correctLevel &&
+      active &&
+      hasCapacity &&
       !alreadyEnrolled &&
-      !hasScheduleConflict(fileNumber, course)
+      !scheduleConflict
     );
   });
 
-  availableCourses.forEach((course) => {
+  suitableCourses.forEach((course) => {
     const option = document.createElement("option");
 
     option.value = course.id;
-    option.textContent = `${course.name} | ${course.day} | ${course.startTime} تا ${course.endTime} | ظرفیت: ${
-      course.capacity - (course.enrolled || 0)
-    }`;
+
+    option.textContent =
+      `${course.name} | ${course.day} | ` +
+      `${course.startTime} تا ${course.endTime} | ` +
+      `ظرفیت باقی‌مانده: ${formatNumber(getRemainingCapacity(course))}`;
 
     courseSelect.appendChild(option);
   });
 
-  courseSelect.disabled = availableCourses.length === 0;
+  courseSelect.disabled = suitableCourses.length === 0;
 
-  document.getElementById("enrollmentInfo").textContent =
-    availableCourses.length
-      ? `سطح زبان‌آموز: ${student.level} — ${availableCourses.length} کلاس مناسب پیدا شد.`
-      : "کلاس مناسبی با ظرفیت خالی و زمان‌بندی مناسب برای این زبان‌آموز پیدا نشد.";
+  if (enrollmentInfo) {
+    enrollmentInfo.textContent = suitableCourses.length
+      ? `سطح زبان‌آموز: ${student.level} — ` +
+        `${formatNumber(suitableCourses.length)} کلاس مناسب پیدا شد.`
+      : "کلاس مناسبی با ظرفیت خالی و زمان‌بندی مناسب پیدا نشد.";
+  }
 }
 
-// Display enrollment records
+// -------------------------------------
+// 9. Render Enrollments
+// -------------------------------------
+
 function renderEnrollments() {
+  if (!enrollmentsTable) return;
+
   loadData();
 
-  const search = document
-    .getElementById("enrollmentSearch")
-    .value.trim()
-    .toLowerCase();
+  const search = normalizeText(normalizeDigits(enrollmentSearch?.value || ""));
 
-  const filtered = enrollments.filter(
-    (enrollment) =>
-      (enrollment.studentName || "").toLowerCase().includes(search) ||
-      (enrollment.courseName || "").toLowerCase().includes(search) ||
-      String(enrollment.fileNumber).includes(search),
-  );
+  const filtered = enrollments.filter((enrollment) => {
+    const studentName = normalizeText(enrollment.studentName);
+    const courseName = normalizeText(enrollment.courseName);
+    const fileNumber = normalizeDigits(enrollment.fileNumber);
+
+    return (
+      studentName.includes(search) ||
+      courseName.includes(search) ||
+      fileNumber.includes(search)
+    );
+  });
 
   enrollmentsTable.innerHTML = "";
 
@@ -179,70 +349,102 @@ function renderEnrollments() {
 
       values.forEach((value) => {
         const cell = document.createElement("td");
+
         cell.textContent = value || "-";
+
         row.appendChild(cell);
       });
 
       const actions = document.createElement("td");
-      const deleteBtn = document.createElement("button");
 
-      deleteBtn.className = "delete-btn";
-      deleteBtn.textContent = "لغو ثبت‌نام";
-      deleteBtn.onclick = () => cancelEnrollment(enrollment.id);
+      if (canManageEnrollments) {
+        const deleteButton = document.createElement("button");
 
-      actions.appendChild(deleteBtn);
+        deleteButton.type = "button";
+        deleteButton.className = "delete-btn";
+        deleteButton.textContent = "لغو ثبت‌نام";
+
+        deleteButton.addEventListener("click", () => {
+          cancelEnrollment(enrollment.id);
+        });
+
+        actions.appendChild(deleteButton);
+      } else {
+        actions.textContent = "-";
+      }
+
       row.appendChild(actions);
 
       enrollmentsTable.appendChild(row);
     });
 
-  document.getElementById("emptyEnrollments").style.display = filtered.length
-    ? "none"
-    : "block";
+  if (emptyEnrollments) {
+    emptyEnrollments.style.display = filtered.length ? "none" : "block";
+  }
 
-  document.getElementById("totalEnrollments").textContent = enrollments.length;
+  if (totalEnrollments) {
+    totalEnrollments.textContent = formatNumber(enrollments.length);
+  }
 
-  document.getElementById("availableClasses").textContent = courses.filter(
-    (course) =>
-      course.status === "فعال" &&
-      (Number(course.enrolled) || 0) < Number(course.capacity),
-  ).length;
+  const activeCourses = courses.filter((course) => course.status === "فعال");
 
-  document.getElementById("remainingSeats").textContent = courses.reduce(
-    (sum, course) =>
-      sum +
-      Math.max(0, Number(course.capacity) - (Number(course.enrolled) || 0)),
-    0,
-  );
+  if (availableClasses) {
+    availableClasses.textContent = formatNumber(
+      activeCourses.filter((course) => getRemainingCapacity(course) > 0).length,
+    );
+  }
+
+  if (remainingSeats) {
+    const totalSeats = activeCourses.reduce(
+      (sum, course) => sum + getRemainingCapacity(course),
+      0,
+    );
+
+    remainingSeats.textContent = formatNumber(totalSeats);
+  }
 }
 
-// Register student in class
-enrollmentForm.addEventListener("submit", function (event) {
+// -------------------------------------
+// 10. Register Enrollment
+// -------------------------------------
+
+function registerEnrollment(event) {
   event.preventDefault();
+
+  if (!canManageEnrollments) {
+    alert("شما اجازه ثبت‌نام در کلاس را ندارید.");
+    return;
+  }
 
   loadData();
 
-  const fileNumber = Number(studentSelect.value);
-  const courseId = Number(courseSelect.value);
+  const fileNumber = studentSelect.value;
+  const courseId = courseSelect.value;
 
-  const student = students.find((s) => Number(s.fileNumber) === fileNumber);
+  const student = students.find(
+    (item) => String(item.fileNumber) === String(fileNumber),
+  );
 
-  const course = courses.find((c) => Number(c.id) === courseId);
+  const course = getCourseById(courseId);
 
   if (!student || !course) {
     alert("لطفاً زبان‌آموز و کلاس را انتخاب کنید.");
     return;
   }
 
-  if (!student.level || student.level !== course.level) {
+  if (
+    !student.level ||
+    student.level === "تعیین‌نشده" ||
+    student.level !== course.level
+  ) {
     alert("سطح زبان‌آموز با سطح کلاس مطابقت ندارد.");
     return;
   }
 
   const duplicate = enrollments.some(
     (enrollment) =>
-      Number(enrollment.fileNumber) === fileNumber &&
-      Number(enrollment.courseId) === courseId,
+      String(enrollment.fileNumber) === String(fileNumber) &&
+      String(enrollment.courseId) === String(courseId),
   );
 
   if (duplicate) {
@@ -251,11 +453,14 @@ enrollmentForm.addEventListener("submit", function (event) {
     return;
   }
 
-  if (
-    course.status !== "فعال" ||
-    (Number(course.enrolled) || 0) >= Number(course.capacity)
-  ) {
-    alert("این کلاس غیرفعال است یا ظرفیت آن تکمیل شده است.");
+  if (course.status !== "فعال") {
+    alert("این کلاس غیرفعال است.");
+    loadCourses();
+    return;
+  }
+
+  if (getRemainingCapacity(course) <= 0) {
+    alert("ظرفیت این کلاس تکمیل شده است.");
     loadCourses();
     renderEnrollments();
     return;
@@ -269,69 +474,124 @@ enrollmentForm.addEventListener("submit", function (event) {
   const enrollment = {
     id: Date.now(),
     fileNumber: student.fileNumber,
-    studentName: `${student.firstName} ${student.lastName}`,
+    studentName: getStudentName(student),
     courseId: course.id,
     courseName: course.name,
     level: course.level,
-    teacher: course.teacher,
+    teacher: course.teacher || "",
     date: new Date().toLocaleDateString("fa-IR"),
   };
 
   enrollments.push(enrollment);
 
-  course.enrolled = (Number(course.enrolled) || 0) + 1;
+  course.enrolled = getEnrollmentCount(course.id);
 
-  saveData();
+  if (!saveData()) {
+    enrollments.pop();
+    return;
+  }
 
   enrollmentForm.reset();
+
+  courseSelect.innerHTML =
+    '<option value="">ابتدا زبان‌آموز را انتخاب کنید</option>';
+
   courseSelect.disabled = true;
 
-  document.getElementById("enrollmentInfo").textContent =
-    "ابتدا زبان‌آموز را انتخاب کن تا کلاس‌های مناسب نمایش داده شوند.";
+  if (enrollmentInfo) {
+    enrollmentInfo.textContent =
+      "ابتدا زبان‌آموز را انتخاب کنید تا کلاس‌های مناسب نمایش داده شوند.";
+  }
 
   loadStudents();
   renderEnrollments();
 
   alert("ثبت‌نام با موفقیت انجام شد.");
-});
+}
 
-// Cancel enrollment
+// -------------------------------------
+// 11. Cancel Enrollment
+// -------------------------------------
+
 function cancelEnrollment(id) {
-  if (!confirm("آیا از لغو ثبت‌نام مطمئن هستید؟")) {
+  if (!canManageEnrollments) {
+    alert("شما اجازه لغو ثبت‌نام را ندارید.");
     return;
   }
 
+  const confirmed = confirm(
+    "آیا از لغو ثبت‌نام مطمئن هستید؟\n" +
+      "سوابق مالی مرتبط به‌صورت خودکار حذف نخواهند شد.",
+  );
+
+  if (!confirmed) return;
+
   loadData();
 
-  const enrollment = enrollments.find((e) => Number(e.id) === Number(id));
+  const enrollment = enrollments.find((item) => String(item.id) === String(id));
 
-  if (enrollment) {
-    const course = courses.find(
-      (c) => Number(c.id) === Number(enrollment.courseId),
-    );
-
-    if (course) {
-      course.enrolled = Math.max(0, (Number(course.enrolled) || 0) - 1);
-    }
+  if (!enrollment) {
+    alert("ثبت‌نام موردنظر پیدا نشد.");
+    renderEnrollments();
+    return;
   }
 
-  enrollments = enrollments.filter((e) => Number(e.id) !== Number(id));
+  const oldEnrollments = [...enrollments];
 
-  saveData();
+  const course = getCourseById(enrollment.courseId);
+
+  enrollments = enrollments.filter((item) => String(item.id) !== String(id));
+
+  if (course) {
+    course.enrolled = getEnrollmentCount(course.id);
+  }
+
+  if (!saveData()) {
+    enrollments = oldEnrollments;
+    return;
+  }
 
   loadStudents();
   loadCourses();
   renderEnrollments();
+
+  alert("ثبت‌نام با موفقیت لغو شد.");
 }
 
-// Event listeners
-studentSelect.addEventListener("change", loadCourses);
+// -------------------------------------
+// 12. Event Listeners
+// -------------------------------------
 
-document
-  .getElementById("enrollmentSearch")
-  .addEventListener("input", renderEnrollments);
+if (enrollmentForm) {
+  enrollmentForm.addEventListener("submit", registerEnrollment);
+}
 
-// Initial load
+if (studentSelect) {
+  studentSelect.addEventListener("change", loadCourses);
+}
+
+if (enrollmentSearch) {
+  enrollmentSearch.addEventListener("input", renderEnrollments);
+}
+
+// -------------------------------------
+// 13. Storage Synchronization
+// -------------------------------------
+
+window.addEventListener("storage", function (event) {
+  const relevantKeys = ["students", "courses", "enrollments"];
+
+  if (relevantKeys.includes(event.key) || event.key === null) {
+    loadStudents();
+    loadCourses();
+    renderEnrollments();
+  }
+});
+
+// -------------------------------------
+// 14. Initial Load
+// -------------------------------------
+
 loadData();
 loadStudents();
 renderEnrollments();

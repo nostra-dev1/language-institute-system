@@ -13,11 +13,35 @@ const cancelBtn = document.getElementById("cancelStudentForm");
 const studentForm = document.getElementById("studentForm");
 const studentsTable = document.getElementById("studentsTableBody");
 
-// Run only on pages containing the registration form
+// -------------------------------------
+// 2. Check Page Elements
+// -------------------------------------
 
 if (modal && studentForm && studentsTable) {
   // -------------------------------------
-  // 2. Load Saved Students
+  // 3. Role Access
+  // -------------------------------------
+
+  let currentUser = null;
+
+  try {
+    currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  } catch (error) {
+    currentUser = null;
+  }
+
+  const allowedRoles = ["manager", "academic", "reception"];
+
+  const canRegisterStudent =
+    currentUser && allowedRoles.includes(currentUser.role);
+
+  if (!canRegisterStudent) {
+    if (openBtn) openBtn.style.display = "none";
+    modal.style.display = "none";
+  }
+
+  // -------------------------------------
+  // 4. Load And Save Students
   // -------------------------------------
 
   function loadStudents() {
@@ -33,19 +57,29 @@ if (modal && studentForm && studentsTable) {
   let students = loadStudents();
 
   function saveStudents() {
-    localStorage.setItem("students", JSON.stringify(students));
+    try {
+      localStorage.setItem("students", JSON.stringify(students));
+      return true;
+    } catch (error) {
+      console.error("Error saving students:", error);
+      alert("ذخیره اطلاعات انجام نشد. فضای ذخیره‌سازی را بررسی کنید.");
+      return false;
+    }
   }
 
   // -------------------------------------
-  // 3. Open and Close Modal
+  // 5. Open And Close Modal
   // -------------------------------------
 
   function openModal() {
+    if (!canRegisterStudent) return;
+
     modal.style.display = "flex";
     modal.classList.add("active");
   }
 
   function closeModal() {
+    console.trace("WHY IS closeModal RUNNING?");
     modal.style.setProperty("display", "none", "important");
     modal.classList.remove("active");
     studentForm.reset();
@@ -63,7 +97,7 @@ if (modal && studentForm && studentsTable) {
   });
 
   // -------------------------------------
-  // 4. Error Messages
+  // 6. Error Messages
   // -------------------------------------
 
   function clearErrors() {
@@ -81,13 +115,20 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 5. Display Students
+  // 7. Display Students
   // -------------------------------------
 
   function displayStudents() {
     studentsTable.innerHTML = "";
 
-    const recentStudents = [...students].slice(-5).reverse();
+    const recentStudents = [...students]
+      .sort((a, b) => {
+        return (
+          new Date(b.createdAt || 0).getTime() -
+          new Date(a.createdAt || 0).getTime()
+        );
+      })
+      .slice(0, 5);
 
     if (recentStudents.length === 0) {
       studentsTable.innerHTML = `
@@ -134,7 +175,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 6. Get Next File Number
+  // 8. Get Next File Number
   // -------------------------------------
 
   function getNextFileNumber() {
@@ -146,7 +187,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 7. Validate Form
+  // 9. Validate Form
   // -------------------------------------
 
   function validateForm() {
@@ -189,7 +230,7 @@ if (modal && studentForm && studentsTable) {
     });
 
     if (!LinguaValidators.isNationalIdValid(nationalId)) {
-      showError("nationalId", "کد ملی باید ۱۰ رقم باشد.");
+      showError("nationalId", "کد ملی معتبر نیست.");
       isValid = false;
     }
 
@@ -217,10 +258,11 @@ if (modal && studentForm && studentsTable) {
     }
 
     // Refresh data before checking duplicate national ID
+
     students = loadStudents();
 
     const duplicate = students.some(function (student) {
-      return student.nationalId === nationalId;
+      return normalizeDigits(student.nationalId || "") === nationalId;
     });
 
     if (duplicate) {
@@ -232,15 +274,18 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 8. Register New Student
+  // 10. Register New Student
   // -------------------------------------
 
   studentForm.addEventListener("submit", function (event) {
     event.preventDefault();
 
-    if (!validateForm()) {
+    if (!canRegisterStudent) {
+      alert("شما اجازه ثبت زبان‌آموز را ندارید.");
       return;
     }
+
+    if (!validateForm()) return;
 
     const photo = document.getElementById("studentPhoto").files[0];
 
@@ -279,10 +324,13 @@ if (modal && studentForm && studentsTable) {
 
     students.push(student);
 
-    saveStudents();
+    if (!saveStudents()) {
+      students.pop();
+      return;
+    }
+
     displayStudents();
 
-    // Refresh dashboard if the function exists
     if (typeof initDashboard === "function") {
       initDashboard();
     }
@@ -293,7 +341,7 @@ if (modal && studentForm && studentsTable) {
   });
 
   // -------------------------------------
-  // 9. Initial Display
+  // 11. Initial Display
   // -------------------------------------
 
   displayStudents();

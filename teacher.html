@@ -42,32 +42,33 @@
         </div>
         <span class="teacher-status">حساب مدرس</span>
       </header>
-
-      <section id="overview" class="teacher-welcome">
-        <div>
-          <span>خوش آمدید</span>
-          <h1>سلام، <span id="welcomeTeacherName">استاد</span></h1>
-          <p>
-            از این قسمت می‌توانید کلاس‌ها و فعالیت‌های آموزشی خود را مدیریت
-            کنید.
-          </p>
-        </div>
-      </section>
-
-      <section class="teacher-stats">
-        <div class="teacher-stat-card">
-          <span>کلاس‌های فعال</span>
-          <strong id="teacherClassCount">۰</strong>
+      <section id="overview">
+        <div class="teacher-welcome">
+          <div>
+            <span>خوش آمدید</span>
+            <h1>سلام، <span id="welcomeTeacherName">استاد</span></h1>
+            <p>
+              از این قسمت می‌توانید کلاس‌ها و فعالیت‌های آموزشی خود را مدیریت
+              کنید.
+            </p>
+          </div>
         </div>
 
-        <div class="teacher-stat-card">
-          <span>تعداد زبان‌آموزان</span>
-          <strong id="teacherStudentCount">۰</strong>
-        </div>
+        <div class="teacher-stats">
+          <div class="teacher-stat-card">
+            <span>کلاس‌های فعال</span>
+            <strong id="teacherClassCount">۰</strong>
+          </div>
 
-        <div class="teacher-stat-card">
-          <span>جلسات برگزارشده</span>
-          <strong id="teacherSessionCount">۰</strong>
+          <div class="teacher-stat-card">
+            <span>تعداد زبان‌آموزان</span>
+            <strong id="teacherStudentCount">۰</strong>
+          </div>
+
+          <div class="teacher-stat-card">
+            <span>جلسات برگزارشده</span>
+            <strong id="teacherSessionCount">۰</strong>
+          </div>
         </div>
       </section>
 
@@ -159,9 +160,10 @@
 
           <label>تاریخ جلسه</label>
           <input type="date" id="attendanceDate" required />
-
-          <div id="teacherAttendanceStudents"></div>
-
+          <div
+            id="teacherAttendanceStudents"
+            class="teacher-attendance-list"
+          ></div>
           <button type="submit">ثبت حضور و غیاب</button>
         </form>
       </section>

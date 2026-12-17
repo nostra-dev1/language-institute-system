@@ -136,7 +136,7 @@ if (loginForm) {
       }
 
       currentUser.teacherId =
-        linkedTeacher.teacherId || linkedTeacher.id || linkedTeacher.nationalId;
+        linkedTeacher.id || linkedTeacher.teacherId || linkedTeacher.nationalId;
 
       currentUser.teacherName = linkedTeacher.name || "";
     }
