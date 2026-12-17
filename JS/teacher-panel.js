@@ -3,738 +3,1011 @@
 ===================================== */
 
 // -------------------------------------
-// Load Data
+// 1. Load Data
 // -------------------------------------
 
-const currentUser = JSON.parse(localStorage.getItem("currentUser")) || {};
-
-const teachers = JSON.parse(localStorage.getItem("teachers")) || [];
-const students = JSON.parse(localStorage.getItem("students")) || [];
-const courses = JSON.parse(localStorage.getItem("courses")) || [];
-const enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-
-let attendance = JSON.parse(localStorage.getItem("attendance")) || [];
-let grades = JSON.parse(localStorage.getItem("grades")) || [];
-
-const notifications = JSON.parse(localStorage.getItem("notifications")) || [];
-
-const $ = (id) => document.getElementById(id);
-
-const toPersianNumber = (value) => Number(value || 0).toLocaleString("fa-IR");
-
-const saveData = (key, data) => {
-  localStorage.setItem(key, JSON.stringify(data));
-};
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(
-    /[&<>"']/g,
-    (char) =>
-      ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#039;",
-      })[char],
-  );
+function getStorageData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
 }
 
-function emptyRow(columns, message) {
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch {
+    return {};
+  }
+}
+
+const currentUser = getCurrentUser();
+
+let teachers = getStorageData("teachers");
+let students = getStorageData("students");
+let courses = getStorageData("courses");
+let enrollments = getStorageData("enrollments");
+let attendance = getStorageData("attendance");
+let grades = getStorageData("grades");
+let notifications = getStorageData("notifications");
+
+// -------------------------------------
+// 2. Helpers
+// -------------------------------------
+
+const $ = (selector) => document.querySelector(selector);
+const byId = (id) => document.getElementById(id);
+
+function saveData(key, data) {
+  try {
+    localStorage.setItem(key, JSON.stringify(data));
+    return true;
+  } catch (error) {
+    console.error(error);
+    alert("ذخیره اطلاعات انجام نشد.");
+    return false;
+  }
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => {
+    const entities = {
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#039;",
+    };
+
+    return entities[char];
+  });
+}
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("fa-IR");
+}
+
+function emptyRow(message, colspan) {
   return `
     <tr>
-      <td colspan="${columns}" class="empty-message">
-        ${message}
+      <td colspan="${colspan}" style="text-align:center;padding:20px;">
+        ${escapeHTML(message)}
       </td>
     </tr>
   `;
 }
 
-// -------------------------------------
-// Find Current Teacher
-// -------------------------------------
+function todayISO() {
+  const date = new Date();
+  const offset = date.getTimezoneOffset();
 
-const username = String(currentUser.username || "").trim();
-
-const teacher = teachers.find((item) =>
-  [item.id, item.teacherId, item.nationalId, item.phone, item.name].some(
-    (value) => String(value || "").trim() === username,
-  ),
-);
-
-const myCourses = teacher
-  ? courses.filter(
-      (course) =>
-        String(course.teacherId) === String(teacher.id) ||
-        String(course.teacher || "").trim() ===
-          String(teacher.name || "").trim(),
-    )
-  : [];
-
-const myCourseIds = myCourses.map((course) => String(course.id));
-
-// -------------------------------------
-// Get Students of a Course
-// -------------------------------------
-
-function getCourseStudents(courseId) {
-  const courseEnrollments = enrollments.filter(
-    (item) => String(item.courseId) === String(courseId),
-  );
-
-  return courseEnrollments.map((enrollment) => {
-    const student = students.find(
-      (item) => String(item.fileNumber) === String(enrollment.fileNumber),
-    );
-
-    return {
-      fileNumber: enrollment.fileNumber,
-      name: student
-        ? `${student.firstName || ""} ${student.lastName || ""}`.trim()
-        : enrollment.studentName || "-",
-    };
-  });
+  return new Date(date.getTime() - offset * 60000).toISOString().slice(0, 10);
 }
 
-// -------------------------------------
-// Date
-// -------------------------------------
+function formatDate(value) {
+  if (!value) return "-";
 
-if ($("teacherDate")) {
-  $("teacherDate").textContent = new Intl.DateTimeFormat("fa-IR", {
-    weekday: "long",
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return value;
+
+  return new Intl.DateTimeFormat("fa-IR", {
     year: "numeric",
     month: "long",
     day: "numeric",
-  }).format(new Date());
+  }).format(date);
 }
 
 // -------------------------------------
-// Teacher Profile
+// 3. Identify Teacher
+// -------------------------------------
+
+function findCurrentTeacher() {
+  teachers = getStorageData("teachers");
+
+  const teacherId = String(currentUser.teacherId || "");
+  const username = String(currentUser.username || "");
+  const teacherName = String(currentUser.teacherName || "");
+
+  return (
+    teachers.find((teacher) => {
+      const identifiers = [
+        teacher.id,
+        teacher.teacherId,
+        teacher.nationalId,
+      ].map((value) => String(value ?? ""));
+
+      return (
+        (teacherId && identifiers.includes(teacherId)) ||
+        (username && String(teacher.username || "") === username) ||
+        (username && String(teacher.nationalId || "") === username) ||
+        (teacherName && teacher.name === teacherName)
+      );
+    }) || null
+  );
+}
+
+let currentTeacher = findCurrentTeacher();
+
+const teacherIdentifier = String(
+  currentTeacher?.id ??
+    currentTeacher?.teacherId ??
+    currentTeacher?.nationalId ??
+    currentUser.teacherId ??
+    "",
+);
+
+const teacherDisplayName =
+  currentTeacher?.name ||
+  currentUser.teacherName ||
+  currentUser.username ||
+  "استاد";
+
+// -------------------------------------
+// 4. Get Teacher Courses
+// -------------------------------------
+
+function getMyCourses() {
+  courses = getStorageData("courses");
+
+  return courses.filter((course) => {
+    const sameId = String(course.teacherId ?? "") === teacherIdentifier;
+
+    const sameName =
+      String(course.teacher || "").trim() === teacherDisplayName.trim();
+
+    return sameId || sameName;
+  });
+}
+
+let myCourses = getMyCourses();
+
+function getCourseById(courseId) {
+  myCourses = getMyCourses();
+
+  return myCourses.find((course) => String(course.id) === String(courseId));
+}
+
+// -------------------------------------
+// 5. Get Course Students
+// -------------------------------------
+
+function getCourseStudents(courseId) {
+  students = getStorageData("students");
+  enrollments = getStorageData("enrollments");
+
+  const courseEnrollments = enrollments.filter(
+    (enrollment) => String(enrollment.courseId) === String(courseId),
+  );
+
+  const fileNumbers = new Set(
+    courseEnrollments.map((enrollment) => String(enrollment.fileNumber)),
+  );
+
+  return students
+    .filter((student) => fileNumbers.has(String(student.fileNumber)))
+    .map((student) => ({
+      ...student,
+      name: `${student.firstName || ""} ${student.lastName || ""}`.trim(),
+      phone: student.phone || "-",
+      level: student.level || "-",
+    }));
+}
+
+// -------------------------------------
+// 6. Teacher Information
 // -------------------------------------
 
 function showTeacherInfo() {
-  if (!teacher) {
-    if ($("welcomeTeacherName")) {
-      $("welcomeTeacherName").textContent = "حساب استاد پیدا نشد";
-    }
+  ["welcomeTeacherName", "sidebarTeacherName", "profileTeacherName"].forEach(
+    (id) => {
+      const element = byId(id);
+      if (element) element.textContent = teacherDisplayName;
+    },
+  );
 
-    if ($("sidebarTeacherName")) {
-      $("sidebarTeacherName").textContent = "استاد";
-    }
+  const fields = {
+    profileTeacherPhone: currentTeacher?.phone || "-",
+    profileTeacherDegree: currentTeacher?.degree || "-",
+    profileTeacherSpecialty: currentTeacher?.specialty || "-",
+    profileTeacherExperience: currentTeacher?.experience
+      ? `${currentTeacher.experience} سال`
+      : "-",
+  };
 
-    return false;
+  Object.entries(fields).forEach(([id, value]) => {
+    const element = byId(id);
+    if (element) element.textContent = value;
+  });
+
+  const avatar = $(".teacher-avatar");
+
+  if (avatar) {
+    const words = teacherDisplayName.trim().split(/\s+/);
+
+    avatar.textContent =
+      words.length > 1
+        ? words[0][0] + words[1][0]
+        : words[0]?.slice(0, 2) || "T";
   }
 
-  const name = teacher.name || "-";
+  const dateElement = byId("teacherDate");
 
-  if ($("sidebarTeacherName")) {
-    $("sidebarTeacherName").textContent = name;
+  if (dateElement) {
+    dateElement.textContent = new Intl.DateTimeFormat("fa-IR", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date());
   }
-
-  if ($("welcomeTeacherName")) {
-    $("welcomeTeacherName").textContent = name;
-  }
-
-  if ($("profileTeacherName")) {
-    $("profileTeacherName").textContent = name;
-  }
-
-  if ($("profileTeacherPhone")) {
-    $("profileTeacherPhone").textContent = teacher.phone || "-";
-  }
-
-  if ($("profileTeacherDegree")) {
-    $("profileTeacherDegree").textContent = teacher.degree || "-";
-  }
-
-  if ($("profileTeacherSpecialty")) {
-    $("profileTeacherSpecialty").textContent = teacher.specialty || "-";
-  }
-
-  if ($("profileTeacherExperience")) {
-    $("profileTeacherExperience").textContent = teacher.experience || "-";
-  }
-
-  return true;
 }
 
 // -------------------------------------
-// Teacher Statistics
+// 7. Teacher Statistics
 // -------------------------------------
 
 function showTeacherStats() {
-  if ($("teacherClassCount")) {
-    $("teacherClassCount").textContent = toPersianNumber(myCourses.length);
-  }
+  myCourses = getMyCourses();
+  attendance = getStorageData("attendance");
 
-  const myStudents = new Set();
+  const studentNumbers = new Set();
 
-  myCourseIds.forEach((courseId) => {
-    getCourseStudents(courseId).forEach((student) => {
-      myStudents.add(String(student.fileNumber));
+  myCourses.forEach((course) => {
+    getCourseStudents(course.id).forEach((student) => {
+      studentNumbers.add(String(student.fileNumber));
     });
   });
 
-  if ($("teacherStudentCount")) {
-    $("teacherStudentCount").textContent = toPersianNumber(myStudents.size);
-  }
-
-  attendance = JSON.parse(localStorage.getItem("attendance")) || [];
-
-  const sessions = new Set(
+  const sessionKeys = new Set(
     attendance
-      .filter((record) => myCourseIds.includes(String(record.courseId)))
+      .filter((record) =>
+        myCourses.some(
+          (course) => String(course.id) === String(record.courseId),
+        ),
+      )
       .map((record) => `${record.courseId}-${record.date}`),
   );
 
-  if ($("teacherSessionCount")) {
-    $("teacherSessionCount").textContent = toPersianNumber(sessions.size);
+  if (byId("teacherClassCount")) {
+    byId("teacherClassCount").textContent = formatNumber(myCourses.length);
+  }
+
+  if (byId("teacherStudentCount")) {
+    byId("teacherStudentCount").textContent = formatNumber(studentNumbers.size);
+  }
+
+  if (byId("teacherSessionCount")) {
+    byId("teacherSessionCount").textContent = formatNumber(sessionKeys.size);
   }
 }
 
 // -------------------------------------
-// Teacher Classes
+// 8. Render Classes
 // -------------------------------------
 
-function showTeacherClasses() {
-  const table = $("teacherClassesTable");
+function renderTeacherClasses() {
+  myCourses = getMyCourses();
 
+  const table = byId("teacherClassesTable");
   if (!table) return;
 
   table.innerHTML = "";
 
   if (!myCourses.length) {
-    table.innerHTML = emptyRow(5, "کلاسی برای شما ثبت نشده است.");
+    table.innerHTML = emptyRow("کلاسی برای شما ثبت نشده است.", 5);
     return;
   }
 
   myCourses.forEach((course) => {
     const studentCount = getCourseStudents(course.id).length;
 
-    table.innerHTML += `
-      <tr>
-        <td>${escapeHTML(course.name)}</td>
-        <td>${escapeHTML(course.level || "-")}</td>
-        <td>${toPersianNumber(studentCount)}</td>
-        <td>${escapeHTML(course.day || "-")}</td>
-        <td>
-          ${escapeHTML(course.startTime || "-")}
-          تا
-          ${escapeHTML(course.endTime || "-")}
-        </td>
-      </tr>
-    `;
+    const row = document.createElement("tr");
+
+    const values = [
+      course.name || "-",
+      course.level || "-",
+      course.day || "-",
+      `${course.startTime || "-"} تا ${course.endTime || "-"}`,
+      `${studentCount} از ${course.capacity || 0}`,
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    table.appendChild(row);
   });
 }
 
 // -------------------------------------
-// Teacher Schedule
+// 9. Weekly Schedule
 // -------------------------------------
 
-function showTeacherSchedule() {
-  const table = $("teacherScheduleTable");
+function renderTeacherSchedule() {
+  myCourses = getMyCourses();
 
+  const table = byId("teacherScheduleTable");
   if (!table) return;
 
   table.innerHTML = "";
 
-  if (!myCourses.length) {
-    table.innerHTML = emptyRow(5, "برنامه کلاسی ثبت نشده است.");
+  const days = [
+    "شنبه",
+    "یکشنبه",
+    "دوشنبه",
+    "سه‌شنبه",
+    "چهارشنبه",
+    "پنجشنبه",
+    "جمعه",
+  ];
+
+  const sorted = [...myCourses].sort((a, b) => {
+    const dayA = days.indexOf(a.day);
+    const dayB = days.indexOf(b.day);
+
+    if (dayA !== dayB) return dayA - dayB;
+
+    return String(a.startTime || "").localeCompare(String(b.startTime || ""));
+  });
+
+  if (!sorted.length) {
+    table.innerHTML = emptyRow("برنامه هفتگی خالی است.", 5);
     return;
   }
 
-  myCourses.forEach((course) => {
-    table.innerHTML += `
-      <tr>
-        <td>${escapeHTML(course.day || "-")}</td>
-        <td>${escapeHTML(course.name || "-")}</td>
-        <td>${escapeHTML(course.startTime || "-")}</td>
-        <td>${escapeHTML(course.endTime || "-")}</td>
-        <td>${escapeHTML(course.room || "-")}</td>
-      </tr>
-    `;
+  sorted.forEach((course) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      course.day || "-",
+      course.name || "-",
+      course.startTime || "-",
+      course.endTime || "-",
+      course.room || "-",
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    table.appendChild(row);
   });
 }
 
 // -------------------------------------
-// Teacher Students
+// 10. Teacher Students
 // -------------------------------------
 
-function showTeacherStudents() {
-  const table = $("teacherStudentsTable");
+function renderTeacherStudents() {
+  myCourses = getMyCourses();
 
+  const table = byId("teacherStudentsTable");
   if (!table) return;
 
   table.innerHTML = "";
 
   const allStudents = [];
 
-  myCourseIds.forEach((courseId) => {
-    const course = myCourses.find(
-      (item) => String(item.id) === String(courseId),
-    );
-
-    getCourseStudents(courseId).forEach((student) => {
+  myCourses.forEach((course) => {
+    getCourseStudents(course.id).forEach((student) => {
       allStudents.push({
         ...student,
-        courseName: course?.name || "-",
+        courseName: course.name,
       });
     });
   });
 
   if (!allStudents.length) {
-    table.innerHTML = emptyRow(3, "زبان‌آموزی ثبت نشده است.");
+    table.innerHTML = emptyRow("زبان‌آموزی وجود ندارد.", 5);
     return;
   }
 
   allStudents.forEach((student) => {
-    table.innerHTML += `
-      <tr>
-        <td>${escapeHTML(student.name)}</td>
-        <td>${escapeHTML(student.fileNumber || "-")}</td>
-        <td>${escapeHTML(student.courseName)}</td>
-      </tr>
-    `;
+    const row = document.createElement("tr");
+
+    const values = [
+      student.fileNumber,
+      student.name,
+      student.courseName,
+      student.level,
+      student.phone,
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    table.appendChild(row);
   });
 }
 
 // -------------------------------------
-// Attendance Class Selection
+// 11. Attendance Courses
 // -------------------------------------
 
-const attendanceClass = $("attendanceClass");
+function loadAttendanceCourses() {
+  myCourses = getMyCourses();
 
-if (attendanceClass) {
-  attendanceClass.innerHTML = '<option value="">انتخاب کلاس</option>';
+  const select = byId("attendanceClass");
+  if (!select) return;
+
+  select.innerHTML = '<option value="">انتخاب کلاس</option>';
 
   myCourses.forEach((course) => {
-    attendanceClass.innerHTML += `
-      <option value="${course.id}">
-        ${escapeHTML(course.name)}
-      </option>
-    `;
+    const option = document.createElement("option");
+    option.value = course.id;
+    option.textContent = course.name;
+    select.appendChild(option);
   });
 }
 
 // -------------------------------------
-// Attendance Students
+// 12. Render Attendance Students
 // -------------------------------------
 
 function renderAttendanceStudents() {
-  const courseId = attendanceClass?.value;
-  const date = $("attendanceDate")?.value;
-  const container = $("teacherAttendanceStudents");
+  const courseId = byId("attendanceClass")?.value;
+  const date = byId("attendanceDate")?.value;
+  const container = byId("teacherAttendanceStudents");
 
   if (!container) return;
 
-  if (!courseId || !date) {
-    container.innerHTML = "";
+  container.innerHTML = "";
+
+  if (!courseId) {
+    container.textContent = "ابتدا کلاس را انتخاب کنید.";
     return;
   }
-
-  attendance = JSON.parse(localStorage.getItem("attendance")) || [];
 
   const courseStudents = getCourseStudents(courseId);
 
   if (!courseStudents.length) {
-    container.innerHTML =
-      '<p class="teacher-empty">زبان‌آموزی در این کلاس ثبت‌نام نکرده است.</p>';
+    container.textContent = "زبان‌آموزی در این کلاس ثبت نشده است.";
     return;
   }
 
-  container.innerHTML = courseStudents
-    .map((student) => {
-      const previousRecord = attendance.find(
-        (record) =>
-          String(record.courseId) === String(courseId) &&
-          String(record.date) === String(date) &&
-          String(record.fileNumber) === String(student.fileNumber),
-      );
+  attendance = getStorageData("attendance");
 
-      return `
-      <div class="teacher-attendance-row">
-        <span>
-          ${escapeHTML(student.name)}
-          (${escapeHTML(student.fileNumber)})
-        </span>
-
-        <select
-          class="attendance-status"
-          data-file="${escapeHTML(student.fileNumber)}"
-        >
-          <option value="حاضر"
-            ${previousRecord?.status === "حاضر" ? "selected" : ""}>
-            حاضر
-          </option>
-
-          <option value="غایب"
-            ${previousRecord?.status === "غایب" ? "selected" : ""}>
-            غایب
-          </option>
-
-          <option value="تأخیر"
-            ${previousRecord?.status === "تأخیر" ? "selected" : ""}>
-            تأخیر
-          </option>
-        </select>
-      </div>
-    `;
-    })
-    .join("");
-}
-
-if (attendanceClass) {
-  attendanceClass.addEventListener("change", renderAttendanceStudents);
-}
-
-if ($("attendanceDate")) {
-  $("attendanceDate").addEventListener("change", renderAttendanceStudents);
-}
-
-// -------------------------------------
-// Save Attendance
-// -------------------------------------
-
-if ($("teacherAttendanceForm")) {
-  $("teacherAttendanceForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const courseId = attendanceClass?.value;
-    const date = $("attendanceDate")?.value;
-
-    if (!courseId || !date) {
-      alert("کلاس و تاریخ جلسه را انتخاب کن.");
-      return;
-    }
-
-    const course = myCourses.find(
-      (item) => String(item.id) === String(courseId),
+  courseStudents.forEach((student) => {
+    const record = attendance.find(
+      (item) =>
+        String(item.courseId) === String(courseId) &&
+        String(item.fileNumber) === String(student.fileNumber) &&
+        item.date === date,
     );
 
-    if (!course) {
-      alert("کلاس معتبر نیست.");
-      return;
-    }
+    const status = record?.status || "حاضر";
 
-    const statusInputs = document.querySelectorAll(".attendance-status");
-    const classStudents = getCourseStudents(courseId);
+    const item = document.createElement("div");
+    item.className = "teacher-attendance-row";
 
-    if (!classStudents.length || !statusInputs.length) {
-      alert("ابتدا یک کلاس دارای زبان‌آموز انتخاب کن.");
-      return;
-    }
+    const info = document.createElement("div");
 
-    if (statusInputs.length !== classStudents.length) {
-      alert("اطلاعات حضور و غیاب کامل نیست. دوباره کلاس را انتخاب کن.");
-      return;
-    }
+    const name = document.createElement("strong");
+    name.textContent = student.name;
 
-    attendance = JSON.parse(localStorage.getItem("attendance")) || [];
+    const fileNumber = document.createElement("small");
+    fileNumber.textContent = `شماره پرونده: ${student.fileNumber}`;
 
-    const newRecords = Array.from(statusInputs).map((input) => {
-      const fileNumber = input.dataset.file;
+    info.append(name, fileNumber);
 
-      const student = classStudents.find(
-        (item) => String(item.fileNumber) === String(fileNumber),
-      );
+    const select = document.createElement("select");
+    select.className = "attendance-status";
+    select.dataset.fileNumber = student.fileNumber;
 
-      if (!student) return null;
-
-      return {
-        id: `${courseId}-${date}-${fileNumber}`,
-        courseId,
-        courseName: course.name,
-        date,
-        fileNumber,
-        studentName: student.name,
-        status: input.value,
-      };
+    ["حاضر", "غایب"].forEach((value) => {
+      const option = document.createElement("option");
+      option.value = value;
+      option.textContent = value;
+      option.selected = value === status;
+      select.appendChild(option);
     });
 
-    if (newRecords.some((record) => !record)) {
-      alert("ثبت حضور و غیاب کامل نیست. دوباره بررسی کن.");
-      return;
-    }
+    item.append(info, select);
+    container.appendChild(item);
+  });
+}
 
-    // حذف سوابق قبلی همین کلاس و تاریخ
-    attendance = attendance.filter(
-      (record) =>
-        String(record.courseId) !== String(courseId) ||
-        String(record.date) !== String(date),
+// -------------------------------------
+// 13. Save Attendance
+// -------------------------------------
+
+function saveAttendance(event) {
+  event.preventDefault();
+
+  const courseId = byId("attendanceClass")?.value;
+  const date = byId("attendanceDate")?.value;
+
+  if (!courseId || !date) {
+    alert("لطفاً کلاس و تاریخ را انتخاب کنید.");
+    return;
+  }
+
+  const course = getCourseById(courseId);
+
+  if (!course) {
+    alert("کلاس معتبر نیست.");
+    return;
+  }
+
+  const courseStudents = getCourseStudents(courseId);
+
+  const statusElements = document.querySelectorAll(".attendance-status");
+
+  if (!courseStudents.length || !statusElements.length) {
+    alert("زبان‌آموزی برای ثبت حضور و غیاب وجود ندارد.");
+    return;
+  }
+
+  attendance = getStorageData("attendance");
+
+  courseStudents.forEach((student) => {
+    const select = Array.from(statusElements).find(
+      (element) =>
+        String(element.dataset.fileNumber) === String(student.fileNumber),
     );
 
-    // ثبت رکوردهای جدید
-    attendance.push(...newRecords);
+    if (!select) return;
 
-    saveData("attendance", attendance);
+    const index = attendance.findIndex(
+      (record) =>
+        String(record.courseId) === String(courseId) &&
+        String(record.fileNumber) === String(student.fileNumber) &&
+        record.date === date,
+    );
 
-    alert("حضور و غیاب با موفقیت ثبت شد.");
+    const record = {
+      id:
+        index >= 0
+          ? attendance[index].id
+          : Date.now() + Math.floor(Math.random() * 100000),
+      courseId: course.id,
+      courseName: course.name,
+      date,
+      fileNumber: student.fileNumber,
+      studentName: student.name,
+      status: select.value,
+    };
 
-    showTeacherStats();
-
-    this.reset();
-
-    if ($("teacherAttendanceStudents")) {
-      $("teacherAttendanceStudents").innerHTML = "";
+    if (index >= 0) {
+      attendance[index] = record;
+    } else {
+      attendance.push(record);
     }
   });
+
+  if (!saveData("attendance", attendance)) return;
+
+  showTeacherStats();
+
+  alert("حضور و غیاب با موفقیت ثبت شد.");
 }
 
 // -------------------------------------
-// Grade Class Selection
+// 14. Grade Courses
 // -------------------------------------
 
-const gradeClass = $("gradeClass");
-const gradeStudent = $("gradeStudent");
+function loadGradeCourses() {
+  myCourses = getMyCourses();
 
-if (gradeClass) {
-  gradeClass.innerHTML = '<option value="">انتخاب کلاس</option>';
+  const select = byId("gradeClass");
+  if (!select) return;
+
+  select.innerHTML = '<option value="">انتخاب کلاس</option>';
 
   myCourses.forEach((course) => {
-    gradeClass.innerHTML += `
-      <option value="${course.id}">
-        ${escapeHTML(course.name)}
-      </option>
-    `;
+    const option = document.createElement("option");
+    option.value = course.id;
+    option.textContent = course.name;
+    select.appendChild(option);
   });
 }
 
 // -------------------------------------
-// Grade Student Selection
+// 15. Grade Form Helpers
 // -------------------------------------
 
+function clearGradeForm() {
+  [
+    "gradeQuiz",
+    "gradeMidterm",
+    "gradeFinal",
+    "gradeActivity",
+    "gradeNotes",
+  ].forEach((id) => {
+    if (byId(id)) byId(id).value = "";
+  });
+
+  if (byId("gradeAveragePreview")) {
+    byId("gradeAveragePreview").textContent = "۰";
+  }
+}
+
 function loadGradeStudents() {
-  if (!gradeClass || !gradeStudent) return;
+  const courseId = byId("gradeClass")?.value;
+  const select = byId("gradeStudent");
 
-  const courseId = gradeClass.value;
+  if (!select) return;
 
-  gradeStudent.innerHTML = '<option value="">انتخاب زبان‌آموز</option>';
+  select.innerHTML = '<option value="">انتخاب زبان‌آموز</option>';
+
+  clearGradeForm();
 
   if (!courseId) return;
 
   getCourseStudents(courseId).forEach((student) => {
-    gradeStudent.innerHTML += `
-      <option value="${escapeHTML(student.fileNumber)}">
-        ${escapeHTML(student.name)}
-      </option>
-    `;
+    const option = document.createElement("option");
+    option.value = student.fileNumber;
+    option.textContent = student.name;
+    select.appendChild(option);
   });
 }
 
-if (gradeClass) {
-  gradeClass.addEventListener("change", loadGradeStudents);
+// -------------------------------------
+// 16. Load Existing Grade
+// -------------------------------------
+
+function loadExistingGrade() {
+  const courseId = byId("gradeClass")?.value;
+  const fileNumber = byId("gradeStudent")?.value;
+
+  if (!courseId || !fileNumber) {
+    clearGradeForm();
+    return;
+  }
+
+  grades = getStorageData("grades");
+
+  const existingGrade = grades.find(
+    (grade) =>
+      String(grade.courseId) === String(courseId) &&
+      String(grade.fileNumber ?? grade.studentFileNumber) ===
+        String(fileNumber),
+  );
+
+  if (!existingGrade) {
+    clearGradeForm();
+    return;
+  }
+
+  if (existingGrade.approved === true) {
+    clearGradeForm();
+
+    alert("این نمره قبلاً توسط مدیر تأیید شده و امکان ویرایش آن وجود ندارد.");
+
+    return;
+  }
+
+  byId("gradeQuiz").value = existingGrade.quiz ?? "";
+  byId("gradeMidterm").value = existingGrade.midterm ?? "";
+  byId("gradeFinal").value = existingGrade.final ?? "";
+  byId("gradeActivity").value = existingGrade.activity ?? "";
+
+  if (byId("gradeNotes")) {
+    byId("gradeNotes").value = existingGrade.notes || "";
+  }
+
+  calculateGradeAverage();
 }
 
 // -------------------------------------
-// Grade Average Preview
+// 17. Calculate Average
 // -------------------------------------
 
 function calculateGradeAverage() {
-  const quiz = Number($("gradeQuiz")?.value || 0);
-  const midterm = Number($("gradeMidterm")?.value || 0);
-  const finalExam = Number($("gradeFinal")?.value || 0);
-  const activity = Number($("gradeActivity")?.value || 0);
+  const quiz = Number(byId("gradeQuiz")?.value || 0);
+  const midterm = Number(byId("gradeMidterm")?.value || 0);
+  const finalExam = Number(byId("gradeFinal")?.value || 0);
+  const activity = Number(byId("gradeActivity")?.value || 0);
 
   const average =
     quiz * 0.15 + midterm * 0.25 + finalExam * 0.4 + activity * 0.2;
 
-  const preview = $("gradeAveragePreview") || $("gradeAverage");
+  const preview = byId("gradeAveragePreview");
 
   if (preview) {
-    preview.textContent = average.toFixed(1);
+    preview.textContent = average.toFixed(2);
   }
 
-  return average;
-}
-
-["gradeQuiz", "gradeMidterm", "gradeFinal", "gradeActivity"].forEach((id) => {
-  if ($(id)) {
-    $(id).addEventListener("input", calculateGradeAverage);
-  }
-});
-
-// -------------------------------------
-// Save Grade
-// -------------------------------------
-
-if ($("teacherGradeForm")) {
-  $("teacherGradeForm").addEventListener("submit", function (event) {
-    event.preventDefault();
-
-    const courseId = gradeClass?.value;
-    const fileNumber = gradeStudent?.value;
-
-    if (!courseId || !fileNumber) {
-      alert("کلاس و زبان‌آموز را انتخاب کن.");
-      return;
-    }
-
-    const course = myCourses.find(
-      (item) => String(item.id) === String(courseId),
-    );
-
-    const student = getCourseStudents(courseId).find(
-      (item) => String(item.fileNumber) === String(fileNumber),
-    );
-
-    if (!course || !student) {
-      alert("اطلاعات کلاس یا زبان‌آموز معتبر نیست.");
-      return;
-    }
-
-    const inputs = [
-      $("gradeQuiz"),
-      $("gradeMidterm"),
-      $("gradeFinal"),
-      $("gradeActivity"),
-    ];
-
-    if (inputs.some((input) => !input || input.value.trim() === "")) {
-      alert("لطفاً تمام نمرات را وارد کن.");
-      return;
-    }
-
-    const quiz = Number($("gradeQuiz").value);
-    const midterm = Number($("gradeMidterm").value);
-    const finalExam = Number($("gradeFinal").value);
-    const activity = Number($("gradeActivity").value);
-
-    const values = [quiz, midterm, finalExam, activity];
-
-    if (
-      values.some(
-        (value) => !Number.isFinite(value) || value < 0 || value > 100,
-      )
-    ) {
-      alert("نمرات باید بین صفر تا صد باشند.");
-      return;
-    }
-
-    const average = calculateGradeAverage();
-
-    // بارگذاری آخرین اطلاعات ذخیره‌شده
-    grades = JSON.parse(localStorage.getItem("grades")) || [];
-
-    const existingIndex = grades.findIndex(
-      (item) =>
-        String(item.courseId) === String(courseId) &&
-        String(item.fileNumber || item.studentFileNumber) ===
-          String(fileNumber),
-    );
-
-    const existingGrade = existingIndex >= 0 ? grades[existingIndex] : null;
-
-    const grade = {
-      id: existingGrade?.id || Date.now(),
-      courseId,
-      courseName: course.name,
-      studentFileNumber: fileNumber,
-      fileNumber,
-      studentName: student.name,
-      quiz,
-      midterm,
-      final: finalExam,
-      activity,
-      average,
-      finalAverage: average,
-      notes: $("gradeNotes")?.value.trim() || "",
-      approved: false,
-      status: "در انتظار تأیید",
-      updatedAt: new Date().toISOString(),
-    };
-
-    if (existingIndex >= 0) {
-      grades[existingIndex] = grade;
-    } else {
-      grades.push(grade);
-    }
-
-    saveData("grades", grades);
-
-    alert("نمره با موفقیت ثبت شد و در انتظار تأیید مدیر آموزشی است.");
-
-    this.reset();
-
-    if ($("gradeAveragePreview")) {
-      $("gradeAveragePreview").textContent = "0";
-    }
-
-    if ($("gradeAverage")) {
-      $("gradeAverage").textContent = "0";
-    }
-
-    loadGradeStudents();
-  });
+  return Number(average.toFixed(2));
 }
 
 // -------------------------------------
-// Teacher Notifications
+// 18. Save Grade
 // -------------------------------------
 
-function showTeacherNotifications() {
-  const container = $("teacherNotifications");
+function saveGrade(event) {
+  event.preventDefault();
 
-  if (!container) return;
+  const courseId = byId("gradeClass")?.value;
+  const fileNumber = byId("gradeStudent")?.value;
 
-  const records = notifications.filter(
-    (item) => item.audience === "all" || item.audience === "teacher",
-  );
-
-  container.innerHTML = "";
-
-  if (!records.length) {
-    container.innerHTML = '<p class="empty-message">اطلاعیه‌ای وجود ندارد.</p>';
+  if (!courseId || !fileNumber) {
+    alert("لطفاً کلاس و زبان‌آموز را انتخاب کنید.");
     return;
   }
 
-  records
-    .slice()
-    .reverse()
-    .forEach((item) => {
-      container.innerHTML += `
-      <article class="teacher-notification">
-        <h3>${escapeHTML(item.title || "اطلاعیه")}</h3>
-        <p>${escapeHTML(item.message || "")}</p>
-        <small>${escapeHTML(item.date || "")}</small>
-      </article>
-    `;
-    });
+  const course = getCourseById(courseId);
+
+  const selectedStudent = getCourseStudents(courseId).find(
+    (student) => String(student.fileNumber) === String(fileNumber),
+  );
+
+  if (!course || !selectedStudent) {
+    alert("اطلاعات کلاس یا زبان‌آموز معتبر نیست.");
+    return;
+  }
+
+  // Read and validate scores
+  const fieldIds = ["gradeQuiz", "gradeMidterm", "gradeFinal", "gradeActivity"];
+
+  const values = fieldIds.map((id) => {
+    const element = byId(id);
+
+    if (!element || element.value.trim() === "") {
+      return NaN;
+    }
+
+    return Number(element.value);
+  });
+
+  if (
+    values.some((value) => !Number.isFinite(value) || value < 0 || value > 100)
+  ) {
+    alert("لطفاً تمام نمرات را با عددی بین ۰ تا ۱۰۰ وارد کنید.");
+    return;
+  }
+
+  const [quiz, midterm, finalExam, activity] = values;
+
+  const average = Number(
+    (quiz * 0.15 + midterm * 0.25 + finalExam * 0.4 + activity * 0.2).toFixed(
+      2,
+    ),
+  );
+
+  const notes = byId("gradeNotes")?.value.trim() || "";
+
+  grades = getStorageData("grades");
+
+  // Find previous grade
+  const existingIndex = grades.findIndex(
+    (grade) =>
+      String(grade.courseId) === String(courseId) &&
+      String(grade.fileNumber ?? grade.studentFileNumber) ===
+        String(fileNumber),
+  );
+
+  // Do not allow editing approved grades
+  if (existingIndex !== -1 && grades[existingIndex].approved === true) {
+    alert("این نمره قبلاً تأیید شده و امکان تغییر آن وجود ندارد.");
+    return;
+  }
+
+  const oldGrade = existingIndex >= 0 ? grades[existingIndex] : null;
+
+  const record = {
+    id: oldGrade?.id ?? Date.now(),
+
+    courseId: course.id,
+
+    fileNumber: selectedStudent.fileNumber,
+    studentFileNumber: selectedStudent.fileNumber,
+
+    courseName: course.name,
+    studentName: selectedStudent.name,
+
+    quiz,
+    midterm,
+    final: finalExam,
+    activity,
+
+    average,
+    finalAverage: average,
+
+    notes,
+
+    approved: false,
+    status: "در انتظار تأیید",
+
+    createdAt: oldGrade?.createdAt || new Date().toISOString(),
+
+    updatedAt: new Date().toISOString(),
+  };
+
+  if (existingIndex >= 0) {
+    grades[existingIndex] = record;
+  } else {
+    grades.push(record);
+  }
+
+  if (!saveData("grades", grades)) return;
+
+  alert("نمرات با موفقیت ثبت و برای بررسی مدیر ارسال شدند.");
+
+  byId("teacherGradeForm")?.reset();
+
+  loadGradeStudents();
 }
 
 // -------------------------------------
-// Navigation
+// 19. Notifications
 // -------------------------------------
 
-document.querySelectorAll(".teacher-nav a").forEach((link) => {
-  link.addEventListener("click", function () {
-    document.querySelectorAll(".teacher-nav a").forEach((item) => {
-      item.classList.remove("active");
+function renderTeacherNotifications() {
+  notifications = getStorageData("notifications");
+
+  const container = byId("teacherNotifications");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const filtered = notifications.filter((item) => {
+    const audience = item.audience || item.target;
+
+    const isTeacher =
+      audience === "all" || audience === "teacher" || audience === "اساتید";
+
+    const isPublished =
+      item.status === "منتشرشده" || item.status === "published";
+
+    return isTeacher && isPublished;
+  });
+
+  if (!filtered.length) {
+    container.textContent = "اطلاعیه‌ای برای نمایش وجود ندارد.";
+    return;
+  }
+
+  filtered.forEach((notification) => {
+    const item = document.createElement("div");
+    item.className = "teacher-notice";
+
+    const title = document.createElement("strong");
+    title.textContent = notification.title || "اعلان";
+
+    const message = document.createElement("p");
+    message.textContent = notification.message || "";
+
+    const date = document.createElement("small");
+
+    date.textContent = notification.createdAt
+      ? formatDate(String(notification.createdAt).slice(0, 10))
+      : "";
+
+    item.append(title, message, date);
+    container.appendChild(item);
+  });
+}
+
+// -------------------------------------
+// 20. Sidebar Navigation
+// -------------------------------------
+
+function setupTeacherNavigation() {
+  const links = document.querySelectorAll(".teacher-nav a");
+
+  const sections = document.querySelectorAll(".teacher-main > section[id]");
+
+  function showSection(targetId) {
+    sections.forEach((section) => {
+      section.style.display = section.id === targetId ? "block" : "none";
     });
 
-    this.classList.add("active");
+    links.forEach((link) => {
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === `#${targetId}`,
+      );
+    });
+  }
+
+  links.forEach((link) => {
+    link.addEventListener("click", function (event) {
+      const href = this.getAttribute("href");
+
+      if (!href || !href.startsWith("#")) return;
+
+      event.preventDefault();
+
+      const targetId = href.slice(1);
+
+      if (byId(targetId)) {
+        showSection(targetId);
+        history.replaceState(null, "", href);
+      }
+    });
   });
-});
+
+  const initialId = location.hash.slice(1);
+
+  if (initialId && byId(initialId)) {
+    showSection(initialId);
+  } else {
+    showSection("overview");
+  }
+}
 
 // -------------------------------------
-// Logout
+// 21. Logout
 // -------------------------------------
 
-if ($("teacherLogout")) {
-  $("teacherLogout").addEventListener("click", function () {
+function setupTeacherLogout() {
+  byId("teacherLogout")?.addEventListener("click", function () {
+    if (!confirm("آیا از خروج از حساب خود مطمئن هستید؟")) {
+      return;
+    }
+
     localStorage.removeItem("currentUser");
-    window.location.href = "index.html";
+    window.location.href = "login.html";
   });
 }
 
 // -------------------------------------
-// Initialize Panel
+// 22. Event Listeners
 // -------------------------------------
 
-if (showTeacherInfo()) {
+function setupTeacherEvents() {
+  byId("attendanceClass")?.addEventListener("change", renderAttendanceStudents);
+
+  byId("attendanceDate")?.addEventListener("change", renderAttendanceStudents);
+
+  byId("teacherAttendanceForm")?.addEventListener("submit", saveAttendance);
+
+  byId("gradeClass")?.addEventListener("change", loadGradeStudents);
+
+  byId("gradeStudent")?.addEventListener("change", loadExistingGrade);
+
+  byId("teacherGradeForm")?.addEventListener("submit", saveGrade);
+
+  ["gradeQuiz", "gradeMidterm", "gradeFinal", "gradeActivity"].forEach((id) => {
+    byId(id)?.addEventListener("input", calculateGradeAverage);
+  });
+}
+
+// -------------------------------------
+// 23. Initialize
+// -------------------------------------
+
+function initTeacherPanel() {
+  showTeacherInfo();
+
+  if (byId("attendanceDate") && !byId("attendanceDate").value) {
+    byId("attendanceDate").value = todayISO();
+  }
+
   showTeacherStats();
-  showTeacherClasses();
-  showTeacherSchedule();
-  showTeacherStudents();
-  showTeacherNotifications();
+
+  renderTeacherClasses();
+  renderTeacherSchedule();
+  renderTeacherStudents();
+
+  loadAttendanceCourses();
+  loadGradeCourses();
+
+  renderTeacherNotifications();
+
+  setupTeacherEvents();
+  setupTeacherNavigation();
+  setupTeacherLogout();
+}
+
+// -------------------------------------
+// 24. Start
+// -------------------------------------
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initTeacherPanel);
+} else {
+  initTeacherPanel();
 }

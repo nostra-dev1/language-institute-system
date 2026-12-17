@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>سیستم مدیریت آموزشگاه زبان</title>
+    <title>داشبورد مدیریت | Lingua</title>
+
     <link rel="stylesheet" href="CSS/design-system.css" />
     <link rel="stylesheet" href="CSS/style.css" />
   </head>
@@ -39,8 +40,6 @@
       <!-- Main Content -->
       <main class="main-content">
         <!-- Header -->
-
-        <!-- Header -->
         <header class="topbar">
           <div class="page-title">
             <h1>داشبورد مدیریت</h1>
@@ -63,31 +62,29 @@
         </header>
 
         <!-- Statistics -->
-
-        <!-- Statistics -->
         <section class="stats">
           <div class="stat-card">
-            <span>زبان‌آموزان فعال</span>
+            <span>زبان‌آموزان ثبت‌شده</span>
             <h2 id="statStudents">۰</h2>
-            <small>تعداد پرونده‌های ثبت‌شده</small>
+            <small>تعداد کل پرونده‌های ثبت‌شده</small>
           </div>
 
           <div class="stat-card">
             <span>اساتید فعال</span>
-            <h2>۱۸</h2>
-            <small>دارای همکاری در ترم جاری</small>
+            <h2 id="statTeachers">۰</h2>
+            <small>تعداد اساتید دارای وضعیت فعال</small>
           </div>
 
           <div class="stat-card">
             <span>کلاس‌های فعال</span>
-            <h2>۳۲</h2>
-            <small>در حال برگزاری</small>
+            <h2 id="statCourses">۰</h2>
+            <small>تعداد کلاس‌های دارای وضعیت فعال</small>
           </div>
 
           <div class="stat-card">
-            <span>اقساط سررسیدگذشته</span>
-            <h2>۷</h2>
-            <small>نیازمند پیگیری مالی</small>
+            <span>مانده شهریه‌ها</span>
+            <h2 id="statOverdue">۰</h2>
+            <small>مجموع بدهی باقی‌مانده زبان‌آموزان</small>
           </div>
         </section>
 
@@ -101,7 +98,7 @@
           </div>
 
           <div class="quick-actions">
-            <a href="#" class="quick-action">
+            <a href="pages/students.html" class="quick-action">
               <span class="action-icon">＋</span>
               <span>
                 <strong>ثبت زبان‌آموز</strong>
@@ -134,10 +131,14 @@
             </a>
           </div>
         </section>
-        <!-- Recent Activities -->
+
+        <!-- Recent Students -->
         <section class="content-section">
           <div class="section-header">
-            <h2>آخرین زبان‌آموزان ثبت‌شده</h2>
+            <div>
+              <h2>آخرین زبان‌آموزان ثبت‌شده</h2>
+            </div>
+
             <button class="primary-btn" id="openStudentForm">
               + ثبت زبان‌آموز جدید
             </button>
@@ -155,16 +156,23 @@
                 </tr>
               </thead>
 
-              <tbody id="studentsTableBody"></tbody>
+              <tbody id="studentsTableBody">
+                <tr>
+                  <td colspan="5">در حال بارگذاری اطلاعات...</td>
+                </tr>
+              </tbody>
             </table>
           </div>
         </section>
 
-        <!-- Classes -->
+        <!-- Today's Classes -->
         <section class="content-section">
           <div class="section-header">
-            <h2>کلاس‌های امروز</h2>
-            <a href="#">مشاهده همه</a>
+            <div>
+              <h2>کلاس‌های امروز</h2>
+            </div>
+
+            <a href="pages/courses.html">مشاهده همه</a>
           </div>
 
           <div class="table-container">
@@ -178,19 +186,9 @@
                 </tr>
               </thead>
 
-              <tbody>
+              <tbody id="todayClassesTable">
                 <tr>
-                  <td>English B1</td>
-                  <td>مریم کریمی</td>
-                  <td>۱۰:۰۰ تا ۱۲:۰۰</td>
-                  <td>۱۲ از ۱۵</td>
-                </tr>
-
-                <tr>
-                  <td>English A2</td>
-                  <td>رضا حیدری</td>
-                  <td>۱۴:۰۰ تا ۱۶:۰۰</td>
-                  <td>۱۰ از ۱۲</td>
+                  <td colspan="4">در حال بارگذاری کلاس‌ها...</td>
                 </tr>
               </tbody>
             </table>
@@ -207,6 +205,7 @@
           >
             <div class="modal-header">
               <h2 id="studentModalTitle">ثبت زبان‌آموز جدید</h2>
+
               <button
                 type="button"
                 class="close-btn"
@@ -219,65 +218,77 @@
 
             <form id="studentForm" novalidate>
               <p class="form-note">
-                فیلدهای دارای <span class="required">*</span> الزامی هستند.
+                فیلدهای دارای
+                <span class="required">*</span>
+                الزامی هستند.
               </p>
 
+              <!-- Name -->
               <div class="form-row">
                 <div class="form-group">
-                  <label for="firstName"
-                    >نام
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="firstName">
+                    نام <span class="required">*</span>
+                  </label>
+
                   <input
                     type="text"
                     id="firstName"
                     autocomplete="given-name"
                     maxlength="40"
                   />
+
                   <small class="field-error" id="error-firstName"></small>
                 </div>
+
                 <div class="form-group">
-                  <label for="lastName"
-                    >نام خانوادگی
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="lastName">
+                    نام خانوادگی <span class="required">*</span>
+                  </label>
+
                   <input
                     type="text"
                     id="lastName"
                     autocomplete="family-name"
                     maxlength="40"
                   />
+
                   <small class="field-error" id="error-lastName"></small>
                 </div>
               </div>
 
+              <!-- Father Name and ID -->
               <div class="form-row">
                 <div class="form-group">
-                  <label for="fatherName"
-                    >نام پدر
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="fatherName">
+                    نام پدر <span class="required">*</span>
+                  </label>
+
                   <input type="text" id="fatherName" maxlength="40" />
+
                   <small class="field-error" id="error-fatherName"></small>
                 </div>
+
                 <div class="form-group">
                   <label for="idNumber">شماره شناسنامه</label>
+
                   <input
                     type="text"
                     id="idNumber"
                     inputmode="numeric"
                     maxlength="10"
                   />
+
                   <small class="field-error" id="error-idNumber"></small>
                 </div>
               </div>
 
+              <!-- National ID and Phone -->
               <div class="form-row">
                 <div class="form-group">
-                  <label for="nationalId"
-                    >کد ملی
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="nationalId">
+                    کد ملی <span class="required">*</span>
+                  </label>
+
                   <input
                     type="text"
                     id="nationalId"
@@ -285,13 +296,15 @@
                     maxlength="10"
                     placeholder="۱۰ رقم کد ملی"
                   />
+
                   <small class="field-error" id="error-nationalId"></small>
                 </div>
+
                 <div class="form-group">
-                  <label for="phone"
-                    >شماره موبایل
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="phone">
+                    شماره موبایل <span class="required">*</span>
+                  </label>
+
                   <input
                     type="tel"
                     id="phone"
@@ -299,16 +312,18 @@
                     maxlength="11"
                     placeholder="09123456789"
                   />
+
                   <small class="field-error" id="error-phone"></small>
                 </div>
               </div>
 
+              <!-- Birth Information -->
               <div class="form-row">
                 <div class="form-group">
-                  <label for="birthDate"
-                    >تاریخ تولد
-                    <span class="required" aria-hidden="true">*</span></label
-                  >
+                  <label for="birthDate">
+                    تاریخ تولد <span class="required">*</span>
+                  </label>
+
                   <input
                     type="text"
                     id="birthDate"
@@ -316,49 +331,66 @@
                     maxlength="10"
                     placeholder="مثال: 1380/05/20"
                   />
+
                   <small class="field-error" id="error-birthDate"></small>
                 </div>
+
                 <div class="form-group">
                   <label for="birthPlace">محل تولد</label>
+
                   <input type="text" id="birthPlace" maxlength="40" />
+
                   <small class="field-error" id="error-birthPlace"></small>
                 </div>
               </div>
 
+              <!-- Education -->
               <div class="form-group">
                 <label for="fieldOfStudy">رشته تحصیلی</label>
+
                 <input type="text" id="fieldOfStudy" maxlength="60" />
+
                 <small class="field-error" id="error-fieldOfStudy"></small>
               </div>
+
+              <!-- Address -->
               <div class="form-group">
-                <label for="address"
-                  >آدرس منزل
-                  <span class="required" aria-hidden="true">*</span></label
-                >
+                <label for="address">
+                  آدرس منزل <span class="required">*</span>
+                </label>
+
                 <textarea id="address" rows="2" maxlength="200"></textarea>
+
                 <small class="field-error" id="error-address"></small>
               </div>
+
+              <!-- Photo -->
               <div class="form-group">
-                <label for="studentPhoto"
-                  >تصویر زبان‌آموز
-                  <span class="required" aria-hidden="true">*</span></label
-                >
+                <label for="studentPhoto">
+                  تصویر زبان‌آموز <span class="required">*</span>
+                </label>
+
                 <input type="file" id="studentPhoto" accept="image/*" />
+
                 <small class="field-error" id="error-studentPhoto"></small>
               </div>
 
+              <!-- Pledge -->
               <div class="form-group checkbox-group">
                 <label class="checkbox-label" for="pledge">
                   <input type="checkbox" id="pledge" />
+
                   <span>
                     متعهد می‌شوم قوانین و مقررات ذکرشده در آیین‌نامه‌ی آموزشگاه
                     را به‌طور کامل رعایت کنم.
-                    <span class="required" aria-hidden="true">*</span>
+                    <span class="required">*</span>
                   </span>
                 </label>
+
                 <small class="field-error" id="error-pledge"></small>
               </div>
 
+              <!-- Actions -->
               <div class="form-actions">
                 <button type="button" class="cancel-btn" id="cancelStudentForm">
                   انصراف
@@ -370,13 +402,16 @@
           </div>
         </div>
 
+        <!-- Toast -->
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
       </main>
     </div>
 
+    <!-- JavaScript -->
     <script src="JS/validators.js"></script>
     <script src="JS/app.js"></script>
     <script src="JS/students.js"></script>
+    <script src="JS/dashboard.js"></script>
     <script src="JS/access.js"></script>
   </body>
 </html>

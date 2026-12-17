@@ -193,9 +193,10 @@
 
 .student-stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 15px;
   margin-top: 20px;
+  max-width: 600px;
 }
 
 .student-stat {
@@ -356,17 +357,19 @@
   .student-profile {
     margin-bottom: 12px;
   }
-
   .student-nav {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
+    flex-direction: row;
+    overflow-x: auto;
+    gap: 8px;
+    padding-bottom: 8px;
   }
-
   .student-nav a {
-    padding: 10px;
-    font-size: 10px;
+    flex-shrink: 0;
+    white-space: nowrap;
+    padding: 10px 13px;
+    font-size: 11px;
   }
-
   .student-logout {
     margin-top: 15px;
   }
@@ -422,4 +425,70 @@
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* =====================================
+   ATTENDANCE & GRADES
+===================================== */
+
+.attendance-present,
+.grade-passed {
+  color: #16834a;
+  font-weight: 600;
+}
+
+.attendance-absent,
+.grade-failed {
+  color: #d00024;
+  font-weight: 600;
+}
+
+.grade-pending {
+  color: #b7791f;
+  font-weight: 600;
+}
+
+#myAttendanceTable td,
+#myGradesTable td {
+  vertical-align: middle;
+}
+
+.student-section .student-stats {
+  margin-bottom: 20px;
+}
+
+.student-section .student-panel {
+  overflow: hidden;
+}
+
+.student-section .table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.student-section table {
+  width: 100%;
+  border-collapse: collapse;
+  white-space: nowrap;
+}
+
+.student-section th,
+.student-section td {
+  padding: 14px 16px;
+  text-align: right;
+  border-bottom: 1px solid #eaeaea;
+}
+
+.student-section th {
+  background: #f8f8f8;
+  color: #555;
+  font-weight: 600;
+}
+
+.student-section tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.student-section tbody tr:hover {
+  background: #fafafa;
 }

@@ -347,3 +347,121 @@
     font-size: 20px;
   }
 }
+
+/* =====================================
+   TEACHER PANEL - FINAL IMPROVEMENTS
+===================================== */
+
+/* Form focus */
+.teacher-form input:focus,
+.teacher-form select:focus,
+.teacher-form textarea:focus {
+  outline: none;
+  border-color: #d00024;
+  box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.08);
+}
+
+/* Buttons */
+.teacher-form button,
+.teacher-logout {
+  transition: 0.2s ease;
+}
+
+.teacher-form button:hover {
+  background: #ad001e;
+}
+
+.teacher-logout:hover {
+  background: #fce8ec;
+}
+
+/* Grade average */
+.grade-average {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 15px;
+  background: #fce8ec;
+  border: 1px solid #f5cbd3;
+  border-radius: 10px;
+  margin: 5px 0;
+}
+
+.grade-average span {
+  color: #555;
+  font-size: 13px;
+}
+
+.grade-average strong {
+  color: #d00024;
+  font-size: 20px;
+}
+
+/* Attendance list */
+.teacher-attendance-list {
+  margin: 10px 0;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.teacher-attendance-row:last-child {
+  border-bottom: 0;
+}
+
+.teacher-attendance-row select {
+  cursor: pointer;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  padding: 9px;
+  border-radius: 8px;
+  font-family: inherit;
+}
+
+/* Tables */
+.teacher-section tbody tr:hover {
+  background: #fafafa;
+}
+
+/* Navigation */
+.teacher-nav a:focus-visible,
+.teacher-logout:focus-visible,
+.teacher-form button:focus-visible {
+  outline: 2px solid #d00024;
+  outline-offset: 3px;
+}
+
+/* Mobile improvements */
+@media (max-width: 700px) {
+  .teacher-sidebar {
+    padding: 20px 15px;
+  }
+
+  .teacher-brand {
+    margin-bottom: 20px;
+  }
+
+  .teacher-nav {
+    max-height: 220px;
+    overflow-y: auto;
+  }
+
+  .teacher-topbar {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .teacher-attendance-row {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .teacher-attendance-row select {
+    max-width: 100%;
+    width: 100%;
+  }
+
+  .teacher-form {
+    max-width: 100%;
+  }
+}

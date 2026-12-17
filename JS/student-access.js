@@ -1,8 +1,23 @@
-document.addEventListener("DOMContentLoaded", function () {
-  const currentUser = JSON.parse(localStorage.getItem("currentUser"));
+/* =====================================
+   LINGUA - STUDENT ACCESS
+===================================== */
 
-  if (!currentUser || currentUser.role !== "student") {
-    alert("شما اجازه ورود به پنل زبان‌آموز را ندارید.");
+document.addEventListener("DOMContentLoaded", function () {
+  let currentUser = null;
+
+  try {
+    currentUser = JSON.parse(localStorage.getItem("currentUser"));
+  } catch (error) {
+    currentUser = null;
+  }
+
+  if (
+    !currentUser ||
+    currentUser.role !== "student" ||
+    !currentUser.fileNumber
+  ) {
+    alert("لطفاً با حساب زبان‌آموز وارد شوید.");
     window.location.href = "login.html";
+    return;
   }
 });

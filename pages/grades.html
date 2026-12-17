@@ -65,93 +65,13 @@
 
         <section class="content-section">
           <div class="section-header">
-            <h2>ثبت نمرات کلاس</h2>
+            <h2>فرایند بررسی نمرات</h2>
           </div>
 
-          <form id="gradeForm">
-            <div class="form-row">
-              <div class="form-group">
-                <label for="gradeCourse">کلاس</label>
-                <select id="gradeCourse" required>
-                  <option value="">انتخاب کلاس</option>
-                </select>
-              </div>
-              <div class="form-group">
-                <label for="gradeStudent">زبان‌آموز</label>
-                <select id="gradeStudent" required disabled>
-                  <option value="">ابتدا کلاس را انتخاب کنید</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="quizGrade">نمره آزمونک (از ۱۰۰)</label>
-                <input
-                  type="number"
-                  id="quizGrade"
-                  min="0"
-                  max="100"
-                  step="0.25"
-                  required
-                />
-              </div>
-              <div class="form-group">
-                <label for="midtermGrade">نمره میان‌ترم (از ۱۰۰)</label>
-                <input
-                  type="number"
-                  id="midtermGrade"
-                  min="0"
-                  max="100"
-                  step="0.25"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="form-row">
-              <div class="form-group">
-                <label for="finalGrade">نمره پایان‌ترم (از ۱۰۰)</label>
-                <input
-                  type="number"
-                  id="finalGrade"
-                  min="0"
-                  max="100"
-                  step="0.25"
-                  required
-                />
-              </div>
-              <div class="form-group">
-                <label for="activityGrade">نمره فعالیت کلاسی (از ۱۰۰)</label>
-                <input
-                  type="number"
-                  id="activityGrade"
-                  min="0"
-                  max="100"
-                  step="0.25"
-                  required
-                />
-              </div>
-            </div>
-
-            <div class="grade-preview">
-              <span>نمره نهایی محاسبه‌شده:</span>
-              <strong id="finalAverage">-</strong>
-            </div>
-
-            <div class="form-group">
-              <label for="gradeNotes">توضیحات استاد</label>
-              <textarea
-                id="gradeNotes"
-                rows="3"
-                placeholder="توضیحات اختیاری"
-              ></textarea>
-            </div>
-
-            <div class="form-actions">
-              <button type="submit" class="primary-btn">ثبت نمرات</button>
-            </div>
-          </form>
+          <p class="section-description">
+            نمرات توسط استاد در پنل اختصاصی ثبت می‌شوند. مدیر آموزش می‌تواند
+            آن‌ها را بررسی، تأیید یا برای اصلاح بازگرداند.
+          </p>
         </section>
 
         <section class="content-section">
@@ -176,7 +96,7 @@
                   <th>فعالیت</th>
                   <th>نمره نهایی</th>
                   <th>وضعیت</th>
-                  <th>تأیید</th>
+                  <th>عملیات</th>
                 </tr>
               </thead>
               <tbody id="gradesTable"></tbody>
@@ -189,7 +109,7 @@
         </section>
       </main>
     </div>
-    <script src="../JS/access-control.js"></script>
+    <script src="../JS/access.js"></script>
     <script src="../JS/app.js"></script>
     <script src="../JS/grades.js"></script>
   </body>

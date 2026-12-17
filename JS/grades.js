@@ -1,132 +1,97 @@
 /* =====================================
-   LINGUA - GRADES MANAGEMENT
+   LINGUA - GRADES REVIEW & APPROVAL
 ===================================== */
 
 // -------------------------------------
-// Load Data
+// Elements
 // -------------------------------------
 
-const gradeForm = document.getElementById("gradeForm");
-const courseSelect = document.getElementById("gradeCourse");
-const studentSelect = document.getElementById("gradeStudent");
 const gradesTable = document.getElementById("gradesTable");
 
-let courses = JSON.parse(localStorage.getItem("courses")) || [];
-let enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-let grades = JSON.parse(localStorage.getItem("grades")) || [];
-
-const weights = {
-  quiz: 0.15,
-  midterm: 0.25,
-  final: 0.4,
-  activity: 0.2,
-};
+let grades = getStorageData("grades");
 
 // -------------------------------------
 // Helpers
 // -------------------------------------
 
-function saveGrades() {
-  localStorage.setItem("grades", JSON.stringify(grades));
+function getStorageData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
 }
 
-function calculateAverage(quiz, midterm, final, activity) {
-  return (
-    quiz * weights.quiz +
-    midterm * weights.midterm +
-    final * weights.final +
-    activity * weights.activity
-  );
+function saveGrades() {
+  try {
+    localStorage.setItem("grades", JSON.stringify(grades));
+    return true;
+  } catch (error) {
+    console.error("Error saving grades:", error);
+    alert("ذخیره اطلاعات نمرات انجام نشد.");
+    return false;
+  }
+}
+
+function refreshGrades() {
+  grades = getStorageData("grades");
 }
 
 function formatNumber(value) {
-  return Number(value || 0).toLocaleString("fa-IR");
+  if (value === null || value === undefined || value === "") {
+    return "-";
+  }
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number.toLocaleString("fa-IR") : "-";
 }
 
-// -------------------------------------
-// Load Courses
-// -------------------------------------
-
-function loadCourses() {
-  courseSelect.innerHTML = '<option value="">انتخاب کلاس</option>';
-
-  courses.forEach((course) => {
-    const hasStudents = enrollments.some(
-      (e) => String(e.courseId) === String(course.id),
-    );
-
-    if (!hasStudents) return;
-
-    const option = document.createElement("option");
-    option.value = course.id;
-    option.textContent = `${course.name} - ${course.level || ""}`;
-
-    courseSelect.appendChild(option);
-  });
+function createCell(value) {
+  const cell = document.createElement("td");
+  cell.textContent = value;
+  return cell;
 }
 
-// -------------------------------------
-// Load Students
-// -------------------------------------
-
-function loadStudents() {
-  const courseId = courseSelect.value;
-
-  studentSelect.innerHTML = '<option value="">انتخاب زبان‌آموز</option>';
-
-  studentSelect.disabled = true;
-
-  if (!courseId) return;
-
-  const classStudents = enrollments.filter(
-    (e) => String(e.courseId) === String(courseId),
+function getGradeAverage(grade) {
+  const values = [grade.quiz, grade.midterm, grade.final, grade.activity].map(
+    Number,
   );
 
-  classStudents.forEach((student) => {
-    const option = document.createElement("option");
-
-    option.value = student.fileNumber;
-    option.textContent = student.studentName;
-
-    studentSelect.appendChild(option);
-  });
-
-  studentSelect.disabled = classStudents.length === 0;
-}
-
-// -------------------------------------
-// Average Preview
-// -------------------------------------
-
-function updateAverage() {
-  const fields = ["quizGrade", "midtermGrade", "finalGrade", "activityGrade"];
-
-  const values = fields.map((id) => document.getElementById(id).value);
-
-  const preview = document.getElementById("finalAverage");
-
-  if (values.some((value) => value === "")) {
-    preview.textContent = "-";
-    return;
-  }
-
-  const numbers = values.map(Number);
-
   if (
-    numbers.some(
-      (number) => !Number.isFinite(number) || number < 0 || number > 100,
+    values.some(
+      (value, index) =>
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 100 ||
+        [grade.quiz, grade.midterm, grade.final, grade.activity][index] ===
+          "" ||
+        [grade.quiz, grade.midterm, grade.final, grade.activity][index] ===
+          null ||
+        [grade.quiz, grade.midterm, grade.final, grade.activity][index] ===
+          undefined,
     )
   ) {
-    preview.textContent = "نامعتبر";
-    return;
+    return null;
   }
 
-  preview.textContent = calculateAverage(
-    numbers[0],
-    numbers[1],
-    numbers[2],
-    numbers[3],
-  ).toFixed(2);
+  return (
+    values[0] * 0.15 + values[1] * 0.25 + values[2] * 0.4 + values[3] * 0.2
+  );
+}
+
+function getGradeStatus(grade) {
+  if (grade.approved === true) {
+    return "تأیید شده";
+  }
+
+  if (grade.status === "نیازمند اصلاح") {
+    return "نیازمند اصلاح";
+  }
+
+  return "در انتظار تأیید";
 }
 
 // -------------------------------------
@@ -134,72 +99,110 @@ function updateAverage() {
 // -------------------------------------
 
 function renderGrades() {
+  if (!gradesTable) return;
+
+  refreshGrades();
+
   const searchInput = document.getElementById("gradeSearch");
 
   const search = searchInput ? searchInput.value.trim().toLowerCase() : "";
 
+  const filtered = grades.filter((grade) => {
+    const studentName = String(grade.studentName || "").toLowerCase();
+
+    const courseName = String(grade.courseName || "").toLowerCase();
+
+    return studentName.includes(search) || courseName.includes(search);
+  });
+
   gradesTable.innerHTML = "";
 
-  const filtered = grades.filter(
-    (grade) =>
-      String(grade.studentName || "")
-        .toLowerCase()
-        .includes(search) ||
-      String(grade.courseName || "")
-        .toLowerCase()
-        .includes(search),
-  );
+  filtered
+    .slice()
+    .reverse()
+    .forEach((grade) => {
+      const row = document.createElement("tr");
 
-  filtered.forEach((grade) => {
-    const average = Number(grade.finalAverage ?? grade.average ?? 0);
+      const average = getGradeAverage(grade);
+      const approved = grade.approved === true;
+      const status = getGradeStatus(grade);
 
-    const approved = grade.approved === true;
+      const values = [
+        grade.studentName || "-",
+        grade.courseName || "-",
+        formatNumber(grade.quiz),
+        formatNumber(grade.midterm),
+        formatNumber(grade.final),
+        formatNumber(grade.activity),
+        average === null ? "-" : average.toFixed(2),
+        status,
+      ];
 
-    const row = document.createElement("tr");
+      values.forEach((value, index) => {
+        const cell = createCell(value);
 
-    const values = [
-      grade.studentName || "-",
-      grade.courseName || "-",
-      grade.quiz ?? "-",
-      grade.midterm ?? "-",
-      grade.final ?? "-",
-      grade.activity ?? "-",
-      average.toFixed(2),
-      average >= 70 ? "قبول" : "مردود",
-      approved ? "تأیید شده" : "در انتظار تأیید",
-    ];
+        if (index === 7) {
+          const badge = document.createElement("span");
 
-    values.forEach((value, index) => {
-      const cell = document.createElement("td");
+          badge.className = approved
+            ? "status active-status"
+            : "status pending-status";
 
-      cell.textContent = value;
+          badge.textContent = value;
 
-      if (index === 8 && !approved) {
-        const approveBtn = document.createElement("button");
+          cell.textContent = "";
+          cell.appendChild(badge);
+        }
 
-        approveBtn.className = "edit-btn";
-        approveBtn.textContent = "تأیید";
+        row.appendChild(cell);
+      });
 
-        approveBtn.addEventListener("click", () => {
+      // Actions
+      const actions = document.createElement("td");
+      actions.className = "student-actions";
+
+      if (!approved) {
+        const approveButton = document.createElement("button");
+
+        approveButton.className = "edit-btn";
+        approveButton.textContent = "تأیید نمره";
+        approveButton.disabled = average === null;
+
+        approveButton.addEventListener("click", () => {
           approveGrade(grade.id);
         });
 
-        cell.textContent = "";
-        cell.appendChild(approveBtn);
+        const returnButton = document.createElement("button");
+
+        returnButton.className = "delete-btn";
+        returnButton.textContent = "درخواست اصلاح";
+
+        returnButton.addEventListener("click", () => {
+          returnGradeForCorrection(grade.id);
+        });
+
+        actions.append(approveButton, returnButton);
+      } else {
+        const approvedLabel = document.createElement("span");
+
+        approvedLabel.className = "status active-status";
+        approvedLabel.textContent = "نهایی شده";
+
+        actions.appendChild(approvedLabel);
       }
 
-      row.appendChild(cell);
+      row.appendChild(actions);
+      gradesTable.appendChild(row);
     });
 
-    gradesTable.appendChild(row);
-  });
-
+  // Empty message
   const emptyGrades = document.getElementById("emptyGrades");
 
   if (emptyGrades) {
     emptyGrades.style.display = filtered.length ? "none" : "block";
   }
 
+  // Statistics
   const totalGrades = document.getElementById("totalGrades");
   const passedStudents = document.getElementById("passedStudents");
   const pendingGrades = document.getElementById("pendingGrades");
@@ -211,9 +214,9 @@ function renderGrades() {
   if (passedStudents) {
     passedStudents.textContent = formatNumber(
       grades.filter((grade) => {
-        const average = Number(grade.finalAverage ?? grade.average ?? 0);
+        const average = getGradeAverage(grade);
 
-        return grade.approved === true && average >= 70;
+        return grade.approved === true && average !== null && average >= 70;
       }).length,
     );
   }
@@ -226,124 +229,73 @@ function renderGrades() {
 }
 
 // -------------------------------------
-// Save Grade
-// -------------------------------------
-
-gradeForm.addEventListener("submit", function (event) {
-  event.preventDefault();
-
-  const courseId = courseSelect.value;
-  const fileNumber = studentSelect.value;
-
-  const course = courses.find((c) => String(c.id) === String(courseId));
-
-  const enrollment = enrollments.find(
-    (e) =>
-      String(e.courseId) === String(courseId) &&
-      String(e.fileNumber) === String(fileNumber),
-  );
-
-  if (!course || !enrollment) {
-    alert("لطفاً کلاس و زبان‌آموز را انتخاب کنید.");
-    return;
-  }
-
-  const quiz = Number(document.getElementById("quizGrade").value);
-  const midterm = Number(document.getElementById("midtermGrade").value);
-  const finalExam = Number(document.getElementById("finalGrade").value);
-  const activity = Number(document.getElementById("activityGrade").value);
-
-  const values = [quiz, midterm, finalExam, activity];
-
-  if (
-    values.some(
-      (number) => !Number.isFinite(number) || number < 0 || number > 100,
-    )
-  ) {
-    alert("تمام نمرات باید بین صفر تا صد باشند.");
-    return;
-  }
-
-  const average = calculateAverage(quiz, midterm, finalExam, activity);
-
-  const existingIndex = grades.findIndex(
-    (grade) =>
-      String(grade.courseId) === String(courseId) &&
-      String(grade.fileNumber || grade.studentFileNumber) ===
-        String(fileNumber),
-  );
-
-  const existingGrade = existingIndex >= 0 ? grades[existingIndex] : null;
-
-  const grade = {
-    id: existingGrade ? existingGrade.id : Date.now(),
-
-    courseId,
-    fileNumber,
-    studentFileNumber: fileNumber,
-
-    studentName: enrollment.studentName,
-    courseName: course.name,
-
-    quiz,
-    midterm,
-    final: finalExam,
-    activity,
-
-    average,
-    finalAverage: average,
-
-    notes: document.getElementById("gradeNotes").value.trim(),
-
-    approved: false,
-    status: "در انتظار تأیید",
-
-    updatedAt: new Date().toISOString(),
-  };
-
-  if (existingIndex >= 0) {
-    grades[existingIndex] = grade;
-  } else {
-    grades.push(grade);
-  }
-
-  saveGrades();
-
-  gradeForm.reset();
-
-  studentSelect.disabled = true;
-  document.getElementById("finalAverage").textContent = "-";
-
-  renderGrades();
-
-  alert("نمرات با موفقیت ثبت شد و برای تأیید آماده است.");
-});
-
-// -------------------------------------
 // Approve Grade
 // -------------------------------------
 
 function approveGrade(id) {
+  refreshGrades();
+
   const grade = grades.find((item) => String(item.id) === String(id));
 
-  if (!grade) return;
+  if (!grade || grade.approved === true) return;
 
+  const average = getGradeAverage(grade);
+
+  if (average === null) {
+    alert("این نمره ناقص یا نامعتبر است و امکان تأیید آن وجود ندارد.");
+    return;
+  }
+
+  const confirmed = confirm(
+    `آیا از تأیید نمرات ${grade.studentName} در کلاس ${grade.courseName} مطمئن هستید؟`,
+  );
+
+  if (!confirmed) return;
+
+  grade.average = average;
+  grade.finalAverage = average;
   grade.approved = true;
   grade.status = "تأیید شده";
+  grade.reviewedAt = new Date().toISOString();
 
-  saveGrades();
+  if (!saveGrades()) return;
+
   renderGrades();
+
+  alert("نمرات با موفقیت تأیید شدند.");
 }
 
 // -------------------------------------
-// Event Listeners
+// Return Grade For Correction
 // -------------------------------------
 
-["quizGrade", "midtermGrade", "finalGrade", "activityGrade"].forEach((id) => {
-  document.getElementById(id).addEventListener("input", updateAverage);
-});
+function returnGradeForCorrection(id) {
+  refreshGrades();
 
-courseSelect.addEventListener("change", loadStudents);
+  const grade = grades.find((item) => String(item.id) === String(id));
+
+  if (!grade || grade.approved === true) return;
+
+  const confirmed = confirm(
+    `نمرات ${grade.studentName} برای اصلاح به استاد بازگردانده شوند؟`,
+  );
+
+  if (!confirmed) return;
+
+  grade.approved = false;
+  grade.status = "نیازمند اصلاح";
+  grade.reviewedAt = new Date().toISOString();
+
+  if (!saveGrades()) return;
+
+  renderGrades();
+
+  alert("نمرات برای اصلاح به استاد بازگردانده شدند.");
+}
+
+// -------------------------------------
+// Search
+// -------------------------------------
 
 const gradeSearch = document.getElementById("gradeSearch");
 
@@ -352,8 +304,17 @@ if (gradeSearch) {
 }
 
 // -------------------------------------
+// Storage Updates
+// -------------------------------------
+
+window.addEventListener("storage", function (event) {
+  if (event.key === "grades") {
+    renderGrades();
+  }
+});
+
+// -------------------------------------
 // Initialize
 // -------------------------------------
 
-loadCourses();
 renderGrades();

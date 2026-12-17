@@ -1,8 +1,10 @@
-// =====================================
-// LINGUA - STUDENT MANAGEMENT
-// =====================================
+/* =====================================
+   LINGUA - STUDENT MANAGEMENT
+===================================== */
 
+// -------------------------------------
 // 1. Select HTML Elements
+// -------------------------------------
 
 const modal = document.getElementById("studentModal");
 const openBtn = document.getElementById("openStudentForm");
@@ -11,18 +13,32 @@ const cancelBtn = document.getElementById("cancelStudentForm");
 const studentForm = document.getElementById("studentForm");
 const studentsTable = document.getElementById("studentsTableBody");
 
-// Run only on pages that contain the student registration form
+// Run only on pages containing the registration form
 
 if (modal && studentForm && studentsTable) {
+  // -------------------------------------
   // 2. Load Saved Students
+  // -------------------------------------
 
-  let students = JSON.parse(localStorage.getItem("students")) || [];
+  function loadStudents() {
+    try {
+      const data = JSON.parse(localStorage.getItem("students"));
+      return Array.isArray(data) ? data : [];
+    } catch (error) {
+      console.error("Error loading students:", error);
+      return [];
+    }
+  }
+
+  let students = loadStudents();
 
   function saveStudents() {
     localStorage.setItem("students", JSON.stringify(students));
   }
 
+  // -------------------------------------
   // 3. Open and Close Modal
+  // -------------------------------------
 
   function openModal() {
     modal.style.display = "flex";
@@ -31,9 +47,11 @@ if (modal && studentForm && studentsTable) {
 
   function closeModal() {
     modal.style.setProperty("display", "none", "important");
+    modal.classList.remove("active");
     studentForm.reset();
     clearErrors();
   }
+
   openBtn?.addEventListener("click", openModal);
   closeBtn?.addEventListener("click", closeModal);
   cancelBtn?.addEventListener("click", closeModal);
@@ -44,7 +62,9 @@ if (modal && studentForm && studentsTable) {
     }
   });
 
+  // -------------------------------------
   // 4. Error Messages
+  // -------------------------------------
 
   function clearErrors() {
     document.querySelectorAll(".field-error").forEach(function (error) {
@@ -60,52 +80,62 @@ if (modal && studentForm && studentsTable) {
     }
   }
 
-  // 5. Display Students in Dashboard
+  // -------------------------------------
+  // 5. Display Students
+  // -------------------------------------
 
   function displayStudents() {
     studentsTable.innerHTML = "";
 
-    // Show only the latest five students
+    const recentStudents = [...students].slice(-5).reverse();
 
-    students
-      .slice(-5)
-      .reverse()
-      .forEach(function (student) {
-        const row = document.createElement("tr");
+    if (recentStudents.length === 0) {
+      studentsTable.innerHTML = `
+        <tr>
+          <td colspan="5">هنوز زبان‌آموزی ثبت نشده است.</td>
+        </tr>
+      `;
+      return;
+    }
 
-        const fullName =
-          student.firstName && student.lastName
-            ? `${student.firstName} ${student.lastName}`
-            : student.name || "بدون نام";
+    recentStudents.forEach(function (student) {
+      const row = document.createElement("tr");
 
-        const values = [
-          student.fileNumber,
-          fullName,
-          student.level || "تعیین‌نشده",
-          student.phone,
-          student.status || "در انتظار تعیین سطح",
-        ];
+      const fullName =
+        `${student.firstName || ""} ${student.lastName || ""}`.trim() ||
+        student.name ||
+        "بدون نام";
 
-        values.forEach(function (value, index) {
-          const cell = document.createElement("td");
+      const values = [
+        student.fileNumber || "-",
+        fullName,
+        student.level || "تعیین‌نشده",
+        student.phone || "-",
+        student.status || "در انتظار تعیین سطح",
+      ];
 
-          if (index === 4) {
-            const status = document.createElement("span");
-            status.className = "status pending-status";
-            status.textContent = value;
-            cell.appendChild(status);
-          } else {
-            cell.textContent = value;
-          }
+      values.forEach(function (value, index) {
+        const cell = document.createElement("td");
 
-          row.appendChild(cell);
-        });
+        if (index === 4) {
+          const status = document.createElement("span");
+          status.className = "status pending-status";
+          status.textContent = value;
+          cell.appendChild(status);
+        } else {
+          cell.textContent = value;
+        }
 
-        studentsTable.appendChild(row);
+        row.appendChild(cell);
       });
+
+      studentsTable.appendChild(row);
+    });
   }
 
+  // -------------------------------------
   // 6. Get Next File Number
+  // -------------------------------------
 
   function getNextFileNumber() {
     const maxNumber = students.reduce(function (max, student) {
@@ -115,7 +145,9 @@ if (modal && studentForm && studentsTable) {
     return maxNumber + 1;
   }
 
+  // -------------------------------------
   // 7. Validate Form
+  // -------------------------------------
 
   function validateForm() {
     clearErrors();
@@ -184,6 +216,9 @@ if (modal && studentForm && studentsTable) {
       isValid = false;
     }
 
+    // Refresh data before checking duplicate national ID
+    students = loadStudents();
+
     const duplicate = students.some(function (student) {
       return student.nationalId === nationalId;
     });
@@ -196,7 +231,9 @@ if (modal && studentForm && studentsTable) {
     return isValid;
   }
 
+  // -------------------------------------
   // 8. Register New Student
+  // -------------------------------------
 
   studentForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -205,6 +242,8 @@ if (modal && studentForm && studentsTable) {
       return;
     }
 
+    const photo = document.getElementById("studentPhoto").files[0];
+
     const student = {
       fileNumber: getNextFileNumber(),
 
@@ -212,7 +251,9 @@ if (modal && studentForm && studentsTable) {
       lastName: document.getElementById("lastName").value.trim(),
       fatherName: document.getElementById("fatherName").value.trim(),
 
-      idNumber: document.getElementById("idNumber").value.trim(),
+      idNumber: normalizeDigits(
+        document.getElementById("idNumber").value.trim(),
+      ),
 
       nationalId: normalizeDigits(
         document.getElementById("nationalId").value.trim(),
@@ -228,8 +269,8 @@ if (modal && studentForm && studentsTable) {
       fieldOfStudy: document.getElementById("fieldOfStudy").value.trim(),
       address: document.getElementById("address").value.trim(),
 
-      // Store file name for prototype
-      photoName: document.getElementById("studentPhoto").files[0].name,
+      // Prototype: only file name is stored
+      photoName: photo.name,
 
       level: "تعیین‌نشده",
       status: "در انتظار تعیین سطح",
@@ -241,27 +282,19 @@ if (modal && studentForm && studentsTable) {
     saveStudents();
     displayStudents();
 
-    console.log("STEP 1");
+    // Refresh dashboard if the function exists
+    if (typeof initDashboard === "function") {
+      initDashboard();
+    }
 
     closeModal();
-
-    console.log("STEP 2");
 
     alert("زبان‌آموز با موفقیت ثبت شد.");
-
-    closeModal();
   });
 
-  // 9. Quick Registration Button
-
-  const quickRegisterBtn = document.querySelector(".quick-action[href='#']");
-
-  quickRegisterBtn?.addEventListener("click", function (event) {
-    event.preventDefault();
-    openModal();
-  });
-
-  // 10. Initial Display
+  // -------------------------------------
+  // 9. Initial Display
+  // -------------------------------------
 
   displayStudents();
 }

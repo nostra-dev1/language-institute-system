@@ -3,36 +3,47 @@
 ===================================== */
 
 // -------------------------------------
-// Load Data
+// 1. Load Data
 // -------------------------------------
 
-const currentUser = JSON.parse(localStorage.getItem("currentUser")) || {};
+function getStorageData(key) {
+  try {
+    const data = JSON.parse(localStorage.getItem(key));
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error(`Error loading ${key}:`, error);
+    return [];
+  }
+}
 
-const students = JSON.parse(localStorage.getItem("students")) || [];
-const enrollments = JSON.parse(localStorage.getItem("enrollments")) || [];
-const courses = JSON.parse(localStorage.getItem("courses")) || [];
-const attendance = JSON.parse(localStorage.getItem("attendance")) || [];
-const grades = JSON.parse(localStorage.getItem("grades")) || [];
-const tuitions = JSON.parse(localStorage.getItem("tuitions")) || [];
-const payments = JSON.parse(localStorage.getItem("payments")) || [];
-const notifications = JSON.parse(localStorage.getItem("notifications")) || [];
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch {
+    return {};
+  }
+}
 
-const username = String(currentUser.username || "").trim();
+const currentUser = getCurrentUser();
 
-const student = students.find((item) =>
-  [item.fileNumber, item.phone, item.nationalId].some(
-    (value) => String(value || "").trim() === username,
-  ),
-);
+let students = getStorageData("students");
+let enrollments = getStorageData("enrollments");
+let courses = getStorageData("courses");
+let attendance = getStorageData("attendance");
+let grades = getStorageData("grades");
+let notifications = getStorageData("notifications");
+
+let student = null;
 
 // -------------------------------------
-// Helpers
+// 2. Helpers
 // -------------------------------------
-
-const money = (value) =>
-  new Intl.NumberFormat("fa-IR").format(Number(value) || 0);
 
 const $ = (id) => document.getElementById(id);
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("fa-IR");
+}
 
 function escapeHTML(value) {
   return String(value ?? "").replace(
@@ -52,10 +63,23 @@ function emptyRow(columns, message) {
   return `
     <tr>
       <td colspan="${columns}" class="empty-message">
-        ${message}
+        ${escapeHTML(message)}
       </td>
     </tr>
   `;
+}
+
+function refreshData() {
+  students = getStorageData("students");
+  enrollments = getStorageData("enrollments");
+  courses = getStorageData("courses");
+  attendance = getStorageData("attendance");
+  grades = getStorageData("grades");
+  notifications = getStorageData("notifications");
+
+  student = students.find(
+    (item) => String(item.fileNumber) === String(currentUser.fileNumber),
+  );
 }
 
 function getMyEnrollments() {
@@ -66,31 +90,42 @@ function getMyEnrollments() {
   );
 }
 
+function getCourse(courseId) {
+  return courses.find((item) => String(item.id) === String(courseId));
+}
+
 function getMyCourseIds() {
   return getMyEnrollments().map((item) => String(item.courseId));
 }
 
 // -------------------------------------
-// Date
+// 3. Date
 // -------------------------------------
 
-if ($("studentDate")) {
-  $("studentDate").textContent = new Intl.DateTimeFormat("fa-IR", {
-    weekday: "long",
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-  }).format(new Date());
+function showStudentDate() {
+  if ($("studentDate")) {
+    $("studentDate").textContent = new Intl.DateTimeFormat("fa-IR", {
+      weekday: "long",
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+    }).format(new Date());
+  }
 }
 
 // -------------------------------------
-// Student Profile
+// 4. Student Profile
 // -------------------------------------
 
 function showStudentInfo() {
   if (!student) {
-    $("welcomeStudentName").textContent = "حساب زبان‌آموز پیدا نشد";
-    $("sidebarStudentName").textContent = "زبان‌آموز";
+    if ($("welcomeStudentName")) {
+      $("welcomeStudentName").textContent = "حساب زبان‌آموز پیدا نشد";
+    }
+
+    if ($("sidebarStudentName")) {
+      $("sidebarStudentName").textContent = "زبان‌آموز";
+    }
 
     [
       "profileName",
@@ -109,57 +144,70 @@ function showStudentInfo() {
   const fullName =
     `${student.firstName || ""} ${student.lastName || ""}`.trim();
 
-  $("welcomeStudentName").textContent = fullName;
-  $("sidebarStudentName").textContent = fullName;
+  const fields = {
+    welcomeStudentName: fullName,
+    sidebarStudentName: fullName,
+    profileName: fullName,
+    profileFileNumber: student.fileNumber || "-",
+    profilePhone: student.phone || "-",
+    profileNationalId: student.nationalId || "-",
+    profileLevel: student.level || "تعیین‌نشده",
+    profileStatus: student.status || "-",
+  };
 
-  if (document.querySelector(".profile-avatar")) {
-    document.querySelector(".profile-avatar").textContent =
-      student.firstName?.charAt(0) || "ز";
+  Object.entries(fields).forEach(([id, value]) => {
+    if ($(id)) $(id).textContent = value;
+  });
+
+  const avatar = document.querySelector(".profile-avatar");
+
+  if (avatar) {
+    avatar.textContent = student.firstName?.charAt(0) || "ز";
   }
-
-  $("profileName").textContent = fullName;
-  $("profileFileNumber").textContent = student.fileNumber || "-";
-  $("profilePhone").textContent = student.phone || "-";
-  $("profileNationalId").textContent = student.nationalId || "-";
-  $("profileLevel").textContent = student.level || "تعیین نشده";
-  $("profileStatus").textContent = student.status || "-";
 
   return true;
 }
 
 // -------------------------------------
-// Classes and Schedule
+// 5. Classes and Schedule
 // -------------------------------------
 
 function showClasses() {
   const myEnrollments = getMyEnrollments();
 
-  $("myClassCount").textContent = money(myEnrollments.length);
-
   const table = $("myClassesTable");
   const scheduleTable = $("myScheduleTable");
+
+  if (!table || !scheduleTable) return;
 
   table.innerHTML = "";
   scheduleTable.innerHTML = "";
 
-  if (!myEnrollments.length) {
+  const myClasses = myEnrollments
+    .map((enrollment) => ({
+      enrollment,
+      course: getCourse(enrollment.courseId),
+    }))
+    .filter((item) => item.course);
+
+  if ($("myClassCount")) {
+    $("myClassCount").textContent = formatNumber(myClasses.length);
+  }
+
+  if (!myClasses.length) {
     table.innerHTML = emptyRow(5, "هنوز در کلاسی ثبت‌نام نکرده‌اید.");
+
     scheduleTable.innerHTML = emptyRow(5, "برنامه‌ای ثبت نشده است.");
+
     return;
   }
 
-  myEnrollments.forEach((enrollment) => {
-    const course = courses.find(
-      (item) => String(item.id) === String(enrollment.courseId),
-    );
-
-    if (!course) return;
-
+  myClasses.forEach(({ course, enrollment }) => {
     table.innerHTML += `
       <tr>
-        <td>${escapeHTML(course.name)}</td>
-        <td>${escapeHTML(course.level)}</td>
-        <td>${escapeHTML(course.teacher || "-")}</td>
+        <td>${escapeHTML(course.name || enrollment.courseName || "-")}</td>
+        <td>${escapeHTML(course.level || enrollment.level || "-")}</td>
+        <td>${escapeHTML(course.teacher || enrollment.teacher || "-")}</td>
         <td>${escapeHTML(course.day || "-")}</td>
         <td>
           ${escapeHTML(course.startTime || "-")}
@@ -168,256 +216,361 @@ function showClasses() {
         </td>
       </tr>
     `;
+  });
 
+  const weekdays = [
+    "شنبه",
+    "یکشنبه",
+    "دوشنبه",
+    "سه‌شنبه",
+    "چهارشنبه",
+    "پنجشنبه",
+    "جمعه",
+  ];
+
+  myClasses.sort((a, b) => {
+    const dayA = weekdays.indexOf(a.course.day);
+    const dayB = weekdays.indexOf(b.course.day);
+
+    if (dayA !== dayB) {
+      return (dayA < 0 ? 99 : dayA) - (dayB < 0 ? 99 : dayB);
+    }
+
+    return String(a.course.startTime || "").localeCompare(
+      String(b.course.startTime || ""),
+    );
+  });
+
+  myClasses.forEach(({ course }) => {
     scheduleTable.innerHTML += `
       <tr>
         <td>${escapeHTML(course.day || "-")}</td>
-        <td>${escapeHTML(course.name)}</td>
+        <td>${escapeHTML(course.name || "-")}</td>
         <td>${escapeHTML(course.startTime || "-")}</td>
         <td>${escapeHTML(course.endTime || "-")}</td>
         <td>${escapeHTML(course.room || "-")}</td>
       </tr>
     `;
   });
-
-  if (!table.innerHTML) {
-    table.innerHTML = emptyRow(5, "اطلاعات کلاس‌ها در دسترس نیست.");
-    scheduleTable.innerHTML = emptyRow(5, "برنامه‌ای ثبت نشده است.");
-  }
 }
 
 // -------------------------------------
-// Attendance
+// 6. Attendance
 // -------------------------------------
 
 function showAttendance() {
+  const table = $("myAttendanceTable");
+
+  if (!table || !student) return;
+
+  attendance = getStorageData("attendance");
+
   const myCourseIds = getMyCourseIds();
 
-  const myRecords = attendance.filter(
-    (record) =>
-      myCourseIds.includes(String(record.courseId)) &&
-      String(record.fileNumber) === String(student.fileNumber),
-  );
+  const records = attendance
+    .filter(
+      (record) =>
+        String(record.fileNumber) === String(student.fileNumber) &&
+        myCourseIds.includes(String(record.courseId)),
+    )
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
 
-  $("mySessionCount").textContent = money(myRecords.length);
-
-  const table = $("myAttendanceTable");
   table.innerHTML = "";
 
-  if (!myRecords.length) {
-    table.innerHTML = emptyRow(3, "سابقه حضور و غیاب ثبت نشده است.");
+  if (!records.length) {
+    table.innerHTML = emptyRow(3, "هنوز گزارشی از حضور و غیاب ثبت نشده است.");
     return;
   }
 
-  myRecords
-    .slice()
-    .reverse()
-    .forEach((record) => {
-      const course = courses.find(
-        (item) => String(item.id) === String(record.courseId),
-      );
+  records.forEach((record) => {
+    const course = getCourse(record.courseId);
+    const status = record.status || "-";
 
-      table.innerHTML += `
-      <tr>
-        <td>${escapeHTML(course?.name || record.courseName || "-")}</td>
-        <td>${escapeHTML(record.date || "-")}</td>
-        <td>${escapeHTML(record.status || "-")}</td>
-      </tr>
-    `;
+    const row = document.createElement("tr");
+
+    const values = [
+      course?.name || record.courseName || "-",
+      record.date || "-",
+      status,
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+
+      cell.textContent = value;
+
+      if (index === 2) {
+        cell.className =
+          status === "حاضر"
+            ? "attendance-present"
+            : status === "غایب"
+              ? "attendance-absent"
+              : "";
+      }
+
+      row.appendChild(cell);
     });
+
+    table.appendChild(row);
+  });
 }
 
 // -------------------------------------
-// Grades
+// 7. Grades
 // -------------------------------------
 
 function showGrades() {
   const table = $("myGradesTable");
 
-  // فقط نمرات متعلق به همین زبان‌آموز
-  // و فقط نمرات تأییدشده
+  if (!table || !student) return;
+
+  grades = getStorageData("grades");
+
+  const myCourseIds = getMyCourseIds();
+
   const records = grades.filter(
-    (item) =>
-      String(item.studentFileNumber || item.fileNumber || "") ===
-        String(student.fileNumber) && item.approved === true,
+    (grade) =>
+      String(grade.fileNumber ?? grade.studentFileNumber) ===
+        String(student.fileNumber) &&
+      myCourseIds.includes(String(grade.courseId)),
   );
 
   table.innerHTML = "";
 
+  const approvedGrades = records.filter((grade) => grade.approved === true);
+
+  const pendingGrades = records.filter((grade) => grade.approved !== true);
+
+  if ($("approvedGradeCount")) {
+    $("approvedGradeCount").textContent = formatNumber(approvedGrades.length);
+  }
+
+  if ($("pendingGradeCount")) {
+    $("pendingGradeCount").textContent = formatNumber(pendingGrades.length);
+  }
+
   if (!records.length) {
-    table.innerHTML = emptyRow(4, "کارنامه تأییدشده‌ای وجود ندارد.");
-    $("myAverage").textContent = "-";
+    table.innerHTML = emptyRow(7, "هنوز نمره‌ای برای شما ثبت نشده است.");
     return;
   }
 
-  records.forEach((record) => {
-    const course = courses.find(
-      (item) => String(item.id) === String(record.courseId),
-    );
-
-    const average = Number(record.finalAverage ?? record.average ?? 0);
-
-    table.innerHTML += `
-      <tr>
-        <td>${escapeHTML(course?.name || record.courseName || "-")}</td>
-        <td>${money(average)}</td>
-        <td>تأیید شده</td>
-        <td>${average >= 70 ? "قبول" : "نیازمند تلاش بیشتر"}</td>
-      </tr>
-    `;
-  });
-
-  const average =
-    records.reduce(
-      (sum, item) => sum + Number(item.finalAverage ?? item.average ?? 0),
-      0,
-    ) / records.length;
-
-  $("myAverage").textContent = average.toFixed(1);
-}
-
-// -------------------------------------
-// Finance
-// -------------------------------------
-function showFinance() {
-  // شهریه‌های مربوط به زبان‌آموز
-  const records = tuitions.filter(
-    (item) =>
-      String(item.fileNumber || item.studentFileNumber || "") ===
-      String(student.fileNumber),
-  );
-
-  // پرداخت‌های مربوط به همین شهریه‌ها
-  const studentPayments = payments.filter((payment) =>
-    records.some((tuition) => String(tuition.id) === String(payment.tuitionId)),
-  );
-
-  // محاسبه بدهی کل
-  const totalDebt = records.reduce(
-    (sum, item) =>
-      sum + Math.max(0, Number(item.amount || 0) - Number(item.paid || 0)),
-    0,
-  );
-
-  $("myDebt").textContent = money(totalDebt) + " تومان";
-
-  // جدول شهریه‌ها
-  const financeTable = $("myFinanceTable");
-  financeTable.innerHTML = "";
-
-  if (!records.length) {
-    financeTable.innerHTML = emptyRow(5, "اطلاعات مالی ثبت نشده است.");
-  } else {
-    records.forEach((record) => {
-      const amount = Number(record.amount || 0);
-      const paid = Number(record.paid || 0);
-      const balance = Math.max(0, amount - paid);
-
-      financeTable.innerHTML += `
-        <tr>
-          <td>${escapeHTML(record.courseName || "-")}</td>
-          <td>${money(amount)} تومان</td>
-          <td>${money(paid)} تومان</td>
-          <td>${money(balance)} تومان</td>
-          <td>${escapeHTML(
-            record.status || (balance === 0 ? "تسویه‌شده" : "بدهکار"),
-          )}</td>
-        </tr>
-      `;
-    });
-  }
-
-  // جدول تاریخچه پرداخت‌ها
-  const paymentsTable = $("myPaymentsTable");
-  paymentsTable.innerHTML = "";
-
-  if (!studentPayments.length) {
-    paymentsTable.innerHTML = emptyRow(5, "هنوز پرداختی ثبت نشده است.");
-    return;
-  }
-
-  studentPayments
+  records
     .slice()
-    .reverse()
-    .forEach((payment) => {
-      const tuition = records.find(
-        (item) => String(item.id) === String(payment.tuitionId),
-      );
+    .sort((a, b) =>
+      String(a.courseName || "").localeCompare(
+        String(b.courseName || ""),
+        "fa",
+      ),
+    )
+    .forEach((grade) => {
+      const approved = grade.approved === true;
 
-      paymentsTable.innerHTML += `
-      <tr>
-        <td>${escapeHTML(payment.trackingCode || "-")}</td>
-        <td>${escapeHTML(tuition?.courseName || "-")}</td>
-        <td>${money(payment.amount)} تومان</td>
-        <td>${escapeHTML(payment.method || "-")}</td>
-        <td>${escapeHTML(payment.date || "-")}</td>
-      </tr>
-    `;
+      const average = Number(grade.finalAverage ?? grade.average ?? 0);
+
+      let status = "در انتظار تأیید";
+
+      if (approved) {
+        status = average >= 70 ? "قبول" : "مردود";
+      } else if (grade.status === "نیازمند اصلاح") {
+        status = "نیازمند اصلاح";
+      }
+
+      const values = [
+        grade.courseName || "-",
+        approved ? formatNumber(grade.quiz) : "-",
+        approved ? formatNumber(grade.midterm) : "-",
+        approved ? formatNumber(grade.final) : "-",
+        approved ? formatNumber(grade.activity) : "-",
+        approved ? average.toFixed(2) : "-",
+        status,
+      ];
+
+      const row = document.createElement("tr");
+
+      values.forEach((value, index) => {
+        const cell = document.createElement("td");
+
+        cell.textContent = value;
+
+        if (index === 6) {
+          cell.className = !approved
+            ? "grade-pending"
+            : average >= 70
+              ? "grade-passed"
+              : "grade-failed";
+        }
+
+        row.appendChild(cell);
+      });
+
+      table.appendChild(row);
     });
 }
+
 // -------------------------------------
-// Notifications
+// 8. Notifications
 // -------------------------------------
 
 function showNotifications() {
+  notifications = getStorageData("notifications");
+
   const container = $("myNotifications");
 
-  const records = notifications.filter(
-    (item) => item.audience === "all" || item.audience === "student",
-  );
+  if (!container) return;
 
-  if (!records.length) {
-    container.innerHTML = '<p class="empty-message">اطلاعیه‌ای وجود ندارد.</p>';
-    return;
+  const records = notifications.filter((item) => {
+    const audience = item.audience || item.target;
+
+    const isStudent =
+      audience === "all" ||
+      audience === "student" ||
+      audience === "زبان‌آموزان";
+
+    const isPublished =
+      item.status === "منتشرشده" || item.status === "published";
+
+    return isStudent && isPublished;
+  });
+
+  if ($("myNotificationCount")) {
+    $("myNotificationCount").textContent = formatNumber(records.length);
   }
 
   container.innerHTML = "";
 
+  if (!records.length) {
+    container.innerHTML = `
+      <p class="empty-message">
+        اطلاعیه‌ای وجود ندارد.
+      </p>
+    `;
+    return;
+  }
+
   records
     .slice()
     .reverse()
-    .forEach((item) => {
-      container.innerHTML += `
-      <article class="student-notification">
-        <h3>${escapeHTML(item.title || "اطلاعیه")}</h3>
-        <p>${escapeHTML(item.message || "")}</p>
-        <small>${escapeHTML(item.date || "")}</small>
-      </article>
-    `;
+    .forEach((notification) => {
+      const article = document.createElement("article");
+      article.className = "student-notification";
+
+      const title = document.createElement("h3");
+      title.textContent = notification.title || "اطلاعیه";
+
+      const message = document.createElement("p");
+      message.textContent = notification.message || "";
+
+      const date = document.createElement("small");
+      date.textContent = notification.date || notification.createdAt || "";
+
+      article.append(title, message, date);
+      container.appendChild(article);
     });
 }
 
 // -------------------------------------
-// Logout
+// 9. Logout
 // -------------------------------------
 
-$("studentLogout").addEventListener("click", function () {
-  localStorage.removeItem("currentUser");
-  window.location.href = "index.html";
-});
+function setupLogout() {
+  $("studentLogout")?.addEventListener("click", function () {
+    if (!confirm("آیا از خروج از حساب خود مطمئن هستید؟")) {
+      return;
+    }
 
-// -------------------------------------
-// Sidebar Navigation
-// -------------------------------------
-
-document.querySelectorAll(".student-nav a").forEach((link) => {
-  link.addEventListener("click", function () {
-    document
-      .querySelectorAll(".student-nav a")
-      .forEach((item) => item.classList.remove("active"));
-
-    this.classList.add("active");
+    localStorage.removeItem("currentUser");
+    window.location.href = "login.html";
   });
+}
+
+// -------------------------------------
+// 10. Navigation
+// -------------------------------------
+
+function setupNavigation() {
+  const links = document.querySelectorAll(".student-nav a");
+  const sections = document.querySelectorAll(".student-main > section[id]");
+
+  function showSection(targetId) {
+    sections.forEach((section) => {
+      section.style.display = section.id === targetId ? "block" : "none";
+    });
+
+    links.forEach((link) => {
+      link.classList.toggle(
+        "active",
+        link.getAttribute("href") === `#${targetId}`,
+      );
+    });
+  }
+
+  links.forEach((link) => {
+    link.addEventListener("click", function (event) {
+      const href = this.getAttribute("href");
+
+      if (!href || !href.startsWith("#")) return;
+
+      event.preventDefault();
+
+      const targetId = href.slice(1);
+
+      if ($(targetId)) {
+        showSection(targetId);
+        history.replaceState(null, "", href);
+      }
+    });
+  });
+
+  const initialId = location.hash.slice(1);
+
+  showSection(initialId && $(initialId) ? initialId : "overview");
+}
+
+// -------------------------------------
+// 11. Storage Updates
+// -------------------------------------
+
+window.addEventListener("storage", function (event) {
+  if (
+    event.key === "grades" ||
+    event.key === "attendance" ||
+    event.key === "notifications" ||
+    event.key === "enrollments" ||
+    event.key === "courses" ||
+    event.key === "students"
+  ) {
+    refreshData();
+
+    showStudentInfo();
+    showClasses();
+    showAttendance();
+    showGrades();
+    showNotifications();
+  }
 });
 
 // -------------------------------------
-// Initialize
+// 12. Initialize
 // -------------------------------------
 
-if (showStudentInfo()) {
+function initStudentPanel() {
+  refreshData();
+
+  showStudentDate();
+
+  if (!showStudentInfo()) return;
+
   showClasses();
   showAttendance();
   showGrades();
-  showFinance();
   showNotifications();
+
+  setupLogout();
+  setupNavigation();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initStudentPanel);
+} else {
+  initStudentPanel();
 }
