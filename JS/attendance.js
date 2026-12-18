@@ -102,18 +102,31 @@ function getTodayDate() {
   return `${year}-${month}-${day}`;
 }
 
-function getStudentName(enrollment) {
-  if (enrollment.studentName) {
-    return enrollment.studentName;
+function findStudentForEnrollment(enrollment) {
+  if (enrollment.studentId) {
+    return (
+      students.find(
+        (student) => String(student.id) === String(enrollment.studentId),
+      ) || null
+    );
   }
 
-  const student = students.find(
-    (item) => String(item.fileNumber) === String(enrollment.fileNumber),
+  // Compatibility with old enrollments
+  return (
+    students.find(
+      (student) => String(student.fileNumber) === String(enrollment.fileNumber),
+    ) || null
   );
+}
 
-  return student
-    ? `${student.firstName || ""} ${student.lastName || ""}`.trim()
-    : "-";
+function getStudentName(enrollment) {
+  const student = findStudentForEnrollment(enrollment);
+
+  if (student) {
+    return `${student.firstName || ""} ${student.lastName || ""}`.trim();
+  }
+
+  return enrollment.studentName || "-";
 }
 
 function getTeacherId(course) {
@@ -132,23 +145,59 @@ function isCourseAccessible(course) {
   );
 }
 
+// -------------------------------------
+// 5. Get Course Students
+// -------------------------------------
+
 function getCourseStudents(courseId) {
   const classEnrollments = enrollments.filter(
     (enrollment) => String(enrollment.courseId) === String(courseId),
   );
 
-  // Prevent duplicate student rows
   const uniqueStudents = new Map();
 
   classEnrollments.forEach((enrollment) => {
-    uniqueStudents.set(String(enrollment.fileNumber), enrollment);
+    const student = findStudentForEnrollment(enrollment);
+
+    if (!student) return;
+
+    const uniqueId = String(student.id || student.fileNumber);
+
+    if (uniqueStudents.has(uniqueId)) return;
+
+    uniqueStudents.set(uniqueId, {
+      ...enrollment,
+      studentId: student.id,
+      fileNumber: student.fileNumber,
+      studentName: getStudentName(enrollment),
+    });
   });
 
   return [...uniqueStudents.values()];
 }
 
 // -------------------------------------
-// 5. Date Initialization
+// 6. Attendance Record Matching
+// -------------------------------------
+
+function isSameAttendanceStudent(record, student) {
+  if (record.studentId) {
+    return String(record.studentId) === String(student.studentId);
+  }
+
+  // Compatibility with old attendance records
+  return String(record.fileNumber) === String(student.fileNumber);
+}
+
+function isSameAttendanceSession(record, courseId, date) {
+  return (
+    String(record.courseId) === String(courseId) &&
+    String(record.date) === String(date)
+  );
+}
+
+// -------------------------------------
+// 7. Date Initialization
 // -------------------------------------
 
 if (dateInput) {
@@ -157,7 +206,7 @@ if (dateInput) {
 }
 
 // -------------------------------------
-// 6. Load Courses
+// 8. Load Courses
 // -------------------------------------
 
 function loadCourses() {
@@ -196,7 +245,7 @@ function loadCourses() {
 }
 
 // -------------------------------------
-// 7. Render Students
+// 9. Render Students
 // -------------------------------------
 
 function renderStudents() {
@@ -245,19 +294,16 @@ function renderStudents() {
   const date = dateInput.value;
 
   classStudents.forEach((enrollment) => {
-    const fileNumber = enrollment.fileNumber;
-
     const previousRecord = attendanceRecords.find(
       (record) =>
-        String(record.courseId) === String(courseId) &&
-        String(record.fileNumber) === String(fileNumber) &&
-        record.date === date,
+        isSameAttendanceSession(record, courseId, date) &&
+        isSameAttendanceStudent(record, enrollment),
     );
 
     const row = document.createElement("tr");
 
     const fileCell = document.createElement("td");
-    fileCell.textContent = fileNumber || "-";
+    fileCell.textContent = enrollment.fileNumber || "-";
 
     const nameCell = document.createElement("td");
     nameCell.textContent = getStudentName(enrollment);
@@ -267,7 +313,8 @@ function renderStudents() {
     const select = document.createElement("select");
 
     select.className = "attendance-status";
-    select.dataset.fileNumber = fileNumber;
+    select.dataset.fileNumber = enrollment.fileNumber;
+    select.dataset.studentId = enrollment.studentId || "";
     select.required = true;
 
     const options = [
@@ -295,7 +342,7 @@ function renderStudents() {
 }
 
 // -------------------------------------
-// 8. Save Attendance
+// 10. Save Attendance
 // -------------------------------------
 
 if (attendanceForm) {
@@ -349,11 +396,16 @@ if (attendanceForm) {
         return;
       }
 
+      const studentId = select.dataset.studentId;
       const fileNumber = select.dataset.fileNumber;
 
-      const enrollment = classStudents.find(
-        (item) => String(item.fileNumber) === String(fileNumber),
-      );
+      const enrollment = classStudents.find((item) => {
+        if (studentId) {
+          return String(item.studentId) === String(studentId);
+        }
+
+        return String(item.fileNumber) === String(fileNumber);
+      });
 
       if (!enrollment) {
         alert("اطلاعات یکی از زبان‌آموزان معتبر نیست.");
@@ -361,11 +413,12 @@ if (attendanceForm) {
       }
 
       newRecords.push({
-        id: `${courseId}-${date}-${fileNumber}`,
+        id: `${courseId}-${date}-${enrollment.studentId || fileNumber}`,
         courseId,
         courseName: course.name,
         date,
-        fileNumber,
+        studentId: enrollment.studentId || null,
+        fileNumber: enrollment.fileNumber,
         studentName: getStudentName(enrollment),
         status: select.value,
       });
@@ -376,19 +429,22 @@ if (attendanceForm) {
       return;
     }
 
-    // Preserve unrelated records and update this session.
-    const currentFileNumbers = new Set(
-      newRecords.map((record) => String(record.fileNumber)),
-    );
-
+    // Remove only records belonging to these students in this session.
+    // Unrelated records and other sessions remain untouched.
     const updatedRecords = attendanceRecords.filter((record) => {
-      const sameCourse = String(record.courseId) === String(courseId);
+      if (!isSameAttendanceSession(record, courseId, date)) {
+        return true;
+      }
 
-      const sameDate = record.date === date;
+      const belongsToCurrentClass = newRecords.some((newRecord) => {
+        if (record.studentId) {
+          return String(record.studentId) === String(newRecord.studentId);
+        }
 
-      const sameStudent = currentFileNumbers.has(String(record.fileNumber));
+        return String(record.fileNumber) === String(newRecord.fileNumber);
+      });
 
-      return !(sameCourse && sameDate && sameStudent);
+      return !belongsToCurrentClass;
     });
 
     updatedRecords.push(...newRecords);
@@ -409,7 +465,7 @@ if (attendanceForm) {
 }
 
 // -------------------------------------
-// 9. Render Attendance History
+// 11. Render Attendance History
 // -------------------------------------
 
 function renderHistory() {
@@ -489,7 +545,7 @@ function renderHistory() {
 }
 
 // -------------------------------------
-// 10. Event Listeners
+// 12. Event Listeners
 // -------------------------------------
 
 if (courseSelect) {
@@ -501,7 +557,7 @@ if (dateInput) {
 }
 
 // -------------------------------------
-// 11. Storage Synchronization
+// 13. Storage Synchronization
 // -------------------------------------
 
 window.addEventListener("storage", function (event) {
@@ -517,7 +573,7 @@ window.addEventListener("storage", function (event) {
 });
 
 // -------------------------------------
-// 12. Initial Setup
+// 14. Initial Setup
 // -------------------------------------
 
 if (!canManageAttendance) {

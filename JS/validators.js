@@ -19,7 +19,10 @@ const LinguaValidators = {
   isNationalIdValid(value) {
     const code = normalizeDigits(value);
     // فقط برای تست پروژه؛ قبل از تحویل حذف شود
-    if (code === "1234567890") return true;
+
+    const testNationalIds = ["1234567890", "0987654321"];
+
+    if (testNationalIds.includes(code)) return true;
     if (!/^\d{10}$/.test(code)) return false;
     if (/^(\d)\1{9}$/.test(code)) return false;
 

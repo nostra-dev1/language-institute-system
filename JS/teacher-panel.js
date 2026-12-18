@@ -183,18 +183,35 @@ function getCourseStudents(courseId) {
     (enrollment) => String(enrollment.courseId) === String(courseId),
   );
 
-  const fileNumbers = new Set(
-    courseEnrollments.map((enrollment) => String(enrollment.fileNumber)),
-  );
+  const result = [];
+  const addedIds = new Set();
 
-  return students
-    .filter((student) => fileNumbers.has(String(student.fileNumber)))
-    .map((student) => ({
+  courseEnrollments.forEach((enrollment) => {
+    const student = enrollment.studentId
+      ? students.find(
+          (item) => String(item.id) === String(enrollment.studentId),
+        )
+      : students.find(
+          (item) => String(item.fileNumber) === String(enrollment.fileNumber),
+        );
+
+    if (!student) return;
+
+    const uniqueId = String(student.id || student.fileNumber);
+
+    if (addedIds.has(uniqueId)) return;
+
+    addedIds.add(uniqueId);
+
+    result.push({
       ...student,
       name: `${student.firstName || ""} ${student.lastName || ""}`.trim(),
       phone: student.phone || "-",
       level: student.level || "-",
-    }));
+    });
+  });
+
+  return result;
 }
 
 // -------------------------------------
@@ -258,7 +275,7 @@ function showTeacherStats() {
 
   myCourses.forEach((course) => {
     getCourseStudents(course.id).forEach((student) => {
-      studentNumbers.add(String(student.fileNumber));
+      studentNumbers.add(String(student.id || student.fileNumber));
     });
   });
 
@@ -479,12 +496,15 @@ function renderAttendanceStudents() {
   attendance = getStorageData("attendance");
 
   courseStudents.forEach((student) => {
-    const record = attendance.find(
-      (item) =>
-        String(item.courseId) === String(courseId) &&
-        String(item.fileNumber) === String(student.fileNumber) &&
-        item.date === date,
-    );
+    const record = attendance.find((item) => {
+      const sameCourse = String(item.courseId) === String(courseId);
+
+      const sameStudent = item.studentId
+        ? String(item.studentId) === String(student.id)
+        : String(item.fileNumber) === String(student.fileNumber);
+
+      return sameCourse && sameStudent && item.date === date;
+    });
 
     const status = record?.status || "حاضر";
 
@@ -504,6 +524,7 @@ function renderAttendanceStudents() {
     const select = document.createElement("select");
     select.className = "attendance-status";
     select.dataset.fileNumber = student.fileNumber;
+    select.dataset.studentId = student.id;
 
     ["حاضر", "غایب"].forEach((value) => {
       const option = document.createElement("option");
@@ -553,27 +574,31 @@ function saveAttendance(event) {
 
   courseStudents.forEach((student) => {
     const select = Array.from(statusElements).find(
-      (element) =>
-        String(element.dataset.fileNumber) === String(student.fileNumber),
+      (element) => String(element.dataset.studentId) === String(student.id),
     );
 
     if (!select) return;
 
-    const index = attendance.findIndex(
-      (record) =>
-        String(record.courseId) === String(courseId) &&
-        String(record.fileNumber) === String(student.fileNumber) &&
-        record.date === date,
-    );
+    const index = attendance.findIndex((record) => {
+      const sameCourse = String(record.courseId) === String(courseId);
+
+      const sameStudent = record.studentId
+        ? String(record.studentId) === String(student.id)
+        : String(record.fileNumber) === String(student.fileNumber);
+
+      return sameCourse && sameStudent && record.date === date;
+    });
 
     const record = {
       id:
         index >= 0
           ? attendance[index].id
           : Date.now() + Math.floor(Math.random() * 100000),
+
       courseId: course.id,
       courseName: course.name,
       date,
+      studentId: student.id,
       fileNumber: student.fileNumber,
       studentName: student.name,
       status: select.value,
@@ -649,6 +674,8 @@ function loadGradeStudents() {
     const option = document.createElement("option");
     option.value = student.fileNumber;
     option.textContent = student.name;
+    option.dataset.studentId = student.id;
+
     select.appendChild(option);
   });
 }
@@ -666,14 +693,27 @@ function loadExistingGrade() {
     return;
   }
 
+  const selectedStudent = getCourseStudents(courseId).find(
+    (student) => String(student.fileNumber) === String(fileNumber),
+  );
+
+  if (!selectedStudent) {
+    clearGradeForm();
+    return;
+  }
+
   grades = getStorageData("grades");
 
-  const existingGrade = grades.find(
-    (grade) =>
-      String(grade.courseId) === String(courseId) &&
-      String(grade.fileNumber ?? grade.studentFileNumber) ===
-        String(fileNumber),
-  );
+  const existingGrade = grades.find((grade) => {
+    const sameCourse = String(grade.courseId) === String(courseId);
+
+    const sameStudent = grade.studentId
+      ? String(grade.studentId) === String(selectedStudent.id)
+      : String(grade.fileNumber ?? grade.studentFileNumber) ===
+        String(fileNumber);
+
+    return sameCourse && sameStudent;
+  });
 
   if (!existingGrade) {
     clearGradeForm();
@@ -748,7 +788,6 @@ function saveGrade(event) {
     return;
   }
 
-  // Read and validate scores
   const fieldIds = ["gradeQuiz", "gradeMidterm", "gradeFinal", "gradeActivity"];
 
   const values = fieldIds.map((id) => {
@@ -780,15 +819,17 @@ function saveGrade(event) {
 
   grades = getStorageData("grades");
 
-  // Find previous grade
-  const existingIndex = grades.findIndex(
-    (grade) =>
-      String(grade.courseId) === String(courseId) &&
-      String(grade.fileNumber ?? grade.studentFileNumber) ===
-        String(fileNumber),
-  );
+  const existingIndex = grades.findIndex((grade) => {
+    const sameCourse = String(grade.courseId) === String(courseId);
 
-  // Do not allow editing approved grades
+    const sameStudent = grade.studentId
+      ? String(grade.studentId) === String(selectedStudent.id)
+      : String(grade.fileNumber ?? grade.studentFileNumber) ===
+        String(fileNumber);
+
+    return sameCourse && sameStudent;
+  });
+
   if (existingIndex !== -1 && grades[existingIndex].approved === true) {
     alert("این نمره قبلاً تأیید شده و امکان تغییر آن وجود ندارد.");
     return;
@@ -801,6 +842,7 @@ function saveGrade(event) {
 
     courseId: course.id,
 
+    studentId: selectedStudent.id,
     fileNumber: selectedStudent.fileNumber,
     studentFileNumber: selectedStudent.fileNumber,
 
@@ -878,6 +920,7 @@ function renderTeacherNotifications() {
 
     const message = document.createElement("p");
     message.textContent = notification.message || "";
+
     const date = document.createElement("small");
 
     const notificationDate = notification.date || notification.createdAt || "";

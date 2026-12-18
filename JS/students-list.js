@@ -31,7 +31,6 @@ try {
 const role = currentUser?.role || "";
 
 const canEdit = ["manager", "academic", "reception"].includes(role);
-
 const canDelete = role === "manager";
 
 // -------------------------------------
@@ -62,7 +61,77 @@ function saveStudents() {
 }
 
 // -------------------------------------
-// 4. Helpers
+// 4. Account Helpers
+// -------------------------------------
+
+function generateStudentId() {
+  if (crypto.randomUUID) {
+    return crypto.randomUUID();
+  }
+
+  return `student-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function generateStudentPassword() {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+  const randomValues = new Uint32Array(10);
+  crypto.getRandomValues(randomValues);
+
+  return Array.from(randomValues, (value) => chars[value % chars.length]).join(
+    "",
+  );
+}
+
+function generateStudentUsername(fileNumber, currentStudent) {
+  const baseUsername = `student-${fileNumber}`;
+  let username = baseUsername;
+  let counter = 1;
+
+  while (
+    students.some(
+      (student) =>
+        student !== currentStudent && student.loginUsername === username,
+    )
+  ) {
+    username = `${baseUsername}-${counter}`;
+    counter++;
+  }
+
+  return username;
+}
+
+// Create accounts for old students without overwriting existing credentials
+function ensureStudentAccounts() {
+  let changed = false;
+
+  students.forEach((student) => {
+    if (!student.id) {
+      student.id = generateStudentId();
+      changed = true;
+    }
+
+    if (!student.loginUsername) {
+      student.loginUsername = generateStudentUsername(
+        student.fileNumber,
+        student,
+      );
+      changed = true;
+    }
+
+    if (!student.loginPassword) {
+      student.loginPassword = generateStudentPassword();
+      changed = true;
+    }
+  });
+
+  if (changed) {
+    saveStudents();
+  }
+}
+
+// -------------------------------------
+// 5. General Helpers
 // -------------------------------------
 
 function normalizeText(value) {
@@ -97,7 +166,7 @@ function isPending(student) {
 }
 
 // -------------------------------------
-// 5. Render Statistics
+// 6. Render Statistics
 // -------------------------------------
 
 function renderStatistics() {
@@ -118,7 +187,7 @@ function renderStatistics() {
 }
 
 // -------------------------------------
-// 6. Render Students
+// 7. Render Students
 // -------------------------------------
 
 function renderStudents() {
@@ -193,6 +262,7 @@ function renderStudents() {
     });
 
     // Actions
+
     const actions = document.createElement("td");
     actions.className = "student-actions";
 
@@ -209,6 +279,7 @@ function renderStudents() {
       editBtn.type = "button";
       editBtn.className = "edit-btn";
       editBtn.textContent = "ویرایش";
+
       editBtn.addEventListener("click", () => editStudent(student.fileNumber));
 
       actions.appendChild(editBtn);
@@ -219,6 +290,7 @@ function renderStudents() {
       deleteBtn.type = "button";
       deleteBtn.className = "delete-btn";
       deleteBtn.textContent = "حذف";
+
       deleteBtn.addEventListener("click", () =>
         deleteStudent(student.fileNumber),
       );
@@ -234,7 +306,7 @@ function renderStudents() {
 }
 
 // -------------------------------------
-// 7. View Student
+// 8. View Student
 // -------------------------------------
 
 function showStudent(student) {
@@ -250,7 +322,7 @@ function showStudent(student) {
 }
 
 // -------------------------------------
-// 8. Edit Student
+// 9. Edit Student
 // -------------------------------------
 
 function editStudent(fileNumber) {
@@ -276,9 +348,12 @@ function editStudent(fileNumber) {
     return;
   }
 
+  const previousPhone = student.phone;
+
   student.phone = normalizedPhone;
 
   if (!saveStudents()) {
+    student.phone = previousPhone;
     students = loadStudents();
     return;
   }
@@ -288,7 +363,7 @@ function editStudent(fileNumber) {
 }
 
 // -------------------------------------
-// 9. Delete Student
+// 10. Delete Student
 // -------------------------------------
 
 function deleteStudent(fileNumber) {
@@ -318,7 +393,7 @@ function deleteStudent(fileNumber) {
 }
 
 // -------------------------------------
-// 10. New Student Button
+// 11. New Student Button
 // -------------------------------------
 
 if (newStudentBtn) {
@@ -332,13 +407,12 @@ if (newStudentBtn) {
 }
 
 // -------------------------------------
-// 11. Events
+// 12. Events
 // -------------------------------------
 
 searchInput?.addEventListener("input", renderStudents);
 statusFilter?.addEventListener("change", renderStudents);
 
-// Update when another tab changes students
 window.addEventListener("storage", (event) => {
   if (event.key === "students" || event.key === null) {
     students = loadStudents();
@@ -347,7 +421,8 @@ window.addEventListener("storage", (event) => {
 });
 
 // -------------------------------------
-// 12. Initial Render
+// 13. Initial Setup
 // -------------------------------------
 
+ensureStudentAccounts();
 renderStudents();

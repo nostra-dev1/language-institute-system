@@ -4,6 +4,10 @@
 
 const loginForm = document.getElementById("loginForm");
 
+// -------------------------------------
+// 1. Role Pages
+// -------------------------------------
+
 const rolePages = {
   manager: "dashboard.html",
   academic: "dashboard.html",
@@ -15,15 +19,22 @@ const rolePages = {
   it: "dashboard.html",
 };
 
+// -------------------------------------
+// 2. Demo Accounts
+// -------------------------------------
+
 const demoAccounts = [
   { username: "manager", password: "1234", role: "manager" },
   { username: "academic", password: "1234", role: "academic" },
   { username: "supervisor", password: "1234", role: "supervisor" },
   { username: "finance", password: "1234", role: "finance" },
   { username: "reception", password: "1234", role: "reception" },
-  { username: "student", password: "1234", role: "student" },
   { username: "it", password: "1234", role: "it" },
 ];
+
+// -------------------------------------
+// 3. Storage Helper
+// -------------------------------------
 
 function getStorageData(key) {
   try {
@@ -35,6 +46,10 @@ function getStorageData(key) {
   }
 }
 
+// -------------------------------------
+// 4. Login
+// -------------------------------------
+
 if (loginForm) {
   loginForm.addEventListener("submit", function (event) {
     event.preventDefault();
@@ -42,7 +57,10 @@ if (loginForm) {
     const role = document.getElementById("userRole").value;
     const username = document.getElementById("username").value.trim();
     const password = document.getElementById("password").value;
+
     const message = document.getElementById("loginMessage");
+
+    if (!message) return;
 
     message.textContent = "";
 
@@ -53,7 +71,10 @@ if (loginForm) {
 
     let currentUser = null;
 
-    // ورود استاد با حساب اختصاصی
+    // -------------------------------------
+    // 5. Teacher Login
+    // -------------------------------------
+
     if (role === "teacher") {
       const teachers = getStorageData("teachers");
 
@@ -78,7 +99,54 @@ if (loginForm) {
       };
     }
 
-    // ورود سایر نقش‌ها
+    // -------------------------------------
+    // 6. Student Login
+    // -------------------------------------
+    else if (role === "student") {
+      const students = getStorageData("students");
+
+      const linkedStudent = students.find(
+        (student) =>
+          student.loginUsername === username &&
+          student.loginPassword === password,
+      );
+
+      if (!linkedStudent) {
+        message.textContent = "نام کاربری یا رمز عبور زبان‌آموز صحیح نیست.";
+        return;
+      }
+
+      // Check Student Account Status
+      if (linkedStudent.status !== "فعال") {
+        message.textContent =
+          "حساب کاربری شما غیرفعال است. لطفاً با آموزشگاه تماس بگیرید.";
+        return;
+      }
+
+      if (!linkedStudent.id || !linkedStudent.fileNumber) {
+        message.textContent =
+          "اطلاعات پرونده زبان‌آموز کامل نیست. با آموزشگاه تماس بگیرید.";
+        return;
+      }
+
+      const studentName =
+        `${linkedStudent.firstName || ""} ${linkedStudent.lastName || ""}`.trim() ||
+        linkedStudent.name ||
+        "";
+
+      currentUser = {
+        username: linkedStudent.loginUsername,
+        role: "student",
+        studentId: linkedStudent.id,
+        fileNumber: linkedStudent.fileNumber,
+        studentName,
+        loginTime: new Date().toISOString(),
+      };
+    }
+
+    // -------------------------------------
+    // 7. Other Roles Login
+    // -------------------------------------
     else {
       const account = demoAccounts.find(
         (user) =>
@@ -97,29 +165,11 @@ if (loginForm) {
         role: account.role,
         loginTime: new Date().toISOString(),
       };
-
-      // اتصال زبان‌آموز
-      if (role === "student") {
-        const students = getStorageData("students");
-
-        if (students.length === 0) {
-          message.textContent = "هنوز هیچ زبان‌آموزی در سیستم ثبت نشده است.";
-          return;
-        }
-
-        const linkedStudent = students[0];
-
-        if (!linkedStudent.fileNumber) {
-          message.textContent = "پرونده زبان‌آموز معتبر نیست.";
-          return;
-        }
-
-        currentUser.fileNumber = linkedStudent.fileNumber;
-
-        currentUser.studentName =
-          `${linkedStudent.firstName || ""} ${linkedStudent.lastName || ""}`.trim();
-      }
     }
+
+    // -------------------------------------
+    // 8. Redirect
+    // -------------------------------------
 
     const targetPage = rolePages[role];
 

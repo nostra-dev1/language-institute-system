@@ -77,19 +77,45 @@ function refreshData() {
   grades = getStorageData("grades");
   notifications = getStorageData("notifications");
 
-  student = students.find(
-    (item) =>
-      String(item.fileNumber) === String(currentUser.fileNumber) &&
-      currentUser.role === "student",
+  if (currentUser.role !== "student") {
+    student = null;
+    return;
+  }
+
+  student =
+    students.find((item) => {
+      // شناسه یکتا اولویت اصلی است.
+      if (currentUser.studentId) {
+        return (
+          String(item.id) === String(currentUser.studentId) &&
+          String(item.fileNumber) === String(currentUser.fileNumber)
+        );
+      }
+
+      // سازگاری با حساب‌های قدیمی
+      return String(item.fileNumber) === String(currentUser.fileNumber);
+    }) || null;
+}
+
+function isMyStudentRecord(record) {
+  if (!student || !record) return false;
+
+  // اگر رکورد شناسه یکتا دارد، فقط همان شناسه معتبر است.
+  if (record.studentId) {
+    return String(record.studentId) === String(student.id);
+  }
+
+  // فقط رکوردهای قدیمی بدون studentId
+  return (
+    String(record.fileNumber ?? record.studentFileNumber) ===
+    String(student.fileNumber)
   );
 }
 
 function getMyEnrollments() {
   if (!student) return [];
 
-  return enrollments.filter(
-    (item) => String(item.fileNumber) === String(student.fileNumber),
-  );
+  return enrollments.filter((item) => isMyStudentRecord(item));
 }
 
 function getCourse(courseId) {
@@ -272,7 +298,7 @@ function showAttendance() {
   const records = attendance
     .filter(
       (record) =>
-        String(record.fileNumber) === String(student.fileNumber) &&
+        isMyStudentRecord(record) &&
         myCourseIds.includes(String(record.courseId)),
     )
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
@@ -332,9 +358,7 @@ function showGrades() {
 
   const records = grades.filter(
     (grade) =>
-      String(grade.fileNumber ?? grade.studentFileNumber) ===
-        String(student.fileNumber) &&
-      myCourseIds.includes(String(grade.courseId)),
+      isMyStudentRecord(grade) && myCourseIds.includes(String(grade.courseId)),
   );
 
   table.innerHTML = "";
@@ -461,7 +485,9 @@ function showNotifications() {
 
       const message = document.createElement("p");
       message.textContent = notification.message || "";
+
       const date = document.createElement("small");
+
       const notificationDate =
         notification.date || notification.createdAt || "";
 
@@ -472,6 +498,7 @@ function showNotifications() {
           ? new Intl.DateTimeFormat("fa-IR").format(parsedDate)
           : notificationDate;
       }
+
       article.append(title, message, date);
       container.appendChild(article);
     });

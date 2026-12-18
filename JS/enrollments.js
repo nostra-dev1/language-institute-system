@@ -473,12 +473,17 @@ function registerEnrollment(event) {
 
   const enrollment = {
     id: Date.now(),
+
+    studentId: student.id,
     fileNumber: student.fileNumber,
+
     studentName: getStudentName(student),
+
     courseId: course.id,
     courseName: course.name,
     level: course.level,
     teacher: course.teacher || "",
+
     date: new Date().toLocaleDateString("fa-IR"),
   };
 

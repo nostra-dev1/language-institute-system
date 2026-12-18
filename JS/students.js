@@ -68,7 +68,109 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 5. Open And Close Modal
+  // 5. Generate Unique Student ID
+  // -------------------------------------
+
+  function generateStudentId() {
+    if (crypto.randomUUID) {
+      return crypto.randomUUID();
+    }
+
+    return `student-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+  }
+
+  // -------------------------------------
+  // 6. Generate Student Password
+  // -------------------------------------
+
+  function generateStudentPassword() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+    const randomValues = new Uint32Array(10);
+
+    crypto.getRandomValues(randomValues);
+
+    return Array.from(
+      randomValues,
+      (value) => chars[value % chars.length],
+    ).join("");
+  }
+
+  // -------------------------------------
+  // 7. Generate Unique Username
+  // -------------------------------------
+
+  function generateStudentUsername(fileNumber) {
+    let username = `student-${fileNumber}`;
+    let counter = 1;
+
+    while (students.some((student) => student.loginUsername === username)) {
+      username = `student-${fileNumber}-${counter}`;
+      counter++;
+    }
+
+    return username;
+  }
+  // -------------------------------------
+  // 8. Create Accounts For Existing Students
+  // -------------------------------------
+
+  function ensureStudentAccounts() {
+    const newAccounts = [];
+    let changed = false;
+
+    students.forEach((student) => {
+      if (!student.id) {
+        student.id = generateStudentId();
+        changed = true;
+      }
+
+      if (!student.loginUsername) {
+        student.loginUsername = generateStudentUsername(
+          student.fileNumber || student.id,
+        );
+        changed = true;
+      }
+
+      if (!student.loginPassword) {
+        student.loginPassword = generateStudentPassword();
+        changed = true;
+      }
+
+      if (changed) {
+        newAccounts.push({
+          name: `${student.firstName || ""} ${student.lastName || ""}`.trim(),
+          username: student.loginUsername,
+          password: student.loginPassword,
+        });
+      }
+    });
+
+    if (changed && !saveStudents()) return;
+
+    if (newAccounts.length > 0) {
+      const accountDetails = newAccounts
+        .map((account, index) => {
+          return (
+            `${index + 1}. ${account.name}\n` +
+            `نام کاربری: ${account.username}\n` +
+            `رمز عبور: ${account.password}`
+          );
+        })
+        .join("\n\n");
+
+      alert(
+        "برای دانش‌آموزهای قبلی حساب ورود ایجاد شد:\n\n" +
+          accountDetails +
+          "\n\nاین اطلاعات را ذخیره کنید.",
+      );
+    }
+  }
+
+  ensureStudentAccounts();
+
+  // -------------------------------------
+  // 8. Open And Close Modal
   // -------------------------------------
 
   function openModal() {
@@ -79,7 +181,6 @@ if (modal && studentForm && studentsTable) {
   }
 
   function closeModal() {
-    console.trace("WHY IS closeModal RUNNING?");
     modal.style.setProperty("display", "none", "important");
     modal.classList.remove("active");
     studentForm.reset();
@@ -97,7 +198,7 @@ if (modal && studentForm && studentsTable) {
   });
 
   // -------------------------------------
-  // 6. Error Messages
+  // 9. Error Messages
   // -------------------------------------
 
   function clearErrors() {
@@ -115,7 +216,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 7. Display Students
+  // 10. Display Students
   // -------------------------------------
 
   function displayStudents() {
@@ -175,7 +276,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 8. Get Next File Number
+  // 11. Get Next File Number
   // -------------------------------------
 
   function getNextFileNumber() {
@@ -187,7 +288,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 9. Validate Form
+  // 12. Validate Form
   // -------------------------------------
 
   function validateForm() {
@@ -274,7 +375,7 @@ if (modal && studentForm && studentsTable) {
   }
 
   // -------------------------------------
-  // 10. Register New Student
+  // 13. Register New Student
   // -------------------------------------
 
   studentForm.addEventListener("submit", function (event) {
@@ -289,9 +390,22 @@ if (modal && studentForm && studentsTable) {
 
     const photo = document.getElementById("studentPhoto").files[0];
 
-    const student = {
-      fileNumber: getNextFileNumber(),
+    const fileNumber = getNextFileNumber();
 
+    const loginUsername = generateStudentUsername(fileNumber);
+
+    const loginPassword = generateStudentPassword();
+
+    const student = {
+      // Unique identifiers
+      id: generateStudentId(),
+      fileNumber,
+
+      // Login credentials
+      loginUsername,
+      loginPassword,
+
+      // Personal information
       firstName: document.getElementById("firstName").value.trim(),
       lastName: document.getElementById("lastName").value.trim(),
       fatherName: document.getElementById("fatherName").value.trim(),
@@ -317,8 +431,10 @@ if (modal && studentForm && studentsTable) {
       // Prototype: only file name is stored
       photoName: photo.name,
 
+      // Academic information
       level: "تعیین‌نشده",
       status: "در انتظار تعیین سطح",
+
       createdAt: new Date().toISOString(),
     };
 
@@ -337,11 +453,17 @@ if (modal && studentForm && studentsTable) {
 
     closeModal();
 
-    alert("زبان‌آموز با موفقیت ثبت شد.");
+    alert(
+      "زبان‌آموز با موفقیت ثبت شد.\n\n" +
+        "اطلاعات ورود زبان‌آموز:\n\n" +
+        `نام کاربری: ${loginUsername}\n` +
+        `رمز عبور: ${loginPassword}\n\n` +
+        "این اطلاعات را برای تحویل به زبان‌آموز ذخیره کنید.",
+    );
   });
 
   // -------------------------------------
-  // 11. Initial Display
+  // 14. Initial Display
   // -------------------------------------
 
   displayStudents();
