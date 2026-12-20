@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>پشتیبانی فنی | Lingua</title>
+    <link rel="stylesheet" href="../CSS/design-system.css" />
+    <link rel="stylesheet" href="../CSS/style.css" />
+  </head>
+
+  <body>
+    <div class="dashboard">
+      <aside class="sidebar">
+        <div class="logo">
+          <h2>Lingua</h2>
+          <span>سیستم مدیریت آموزشگاه</span>
+        </div>
+
+        <nav class="menu">
+          <a href="../dashboard.html">داشبورد</a>
+          <a href="support.html" class="active">پشتیبانی فنی</a>
+        </nav>
+
+        <div class="sidebar-footer">Lingua Management System</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div class="page-title">
+            <h1>پشتیبانی فنی</h1>
+            <p>مدیریت و پیگیری مشکلات فنی سامانه</p>
+          </div>
+
+          <div class="user-info">
+            <div class="user-avatar">IT</div>
+            <div>
+              <h4>مسئول فناوری اطلاعات</h4>
+              <span>پشتیبانی فنی</span>
+            </div>
+          </div>
+        </header>
+
+        <section class="stats">
+          <div class="stat-card">
+            <span>کل درخواست‌ها</span>
+            <h2 id="totalTickets">۰</h2>
+            <small>درخواست‌های ثبت‌شده</small>
+          </div>
+
+          <div class="stat-card">
+            <span>در انتظار بررسی</span>
+            <h2 id="pendingTickets">۰</h2>
+            <small>درخواست‌های باز</small>
+          </div>
+
+          <div class="stat-card">
+            <span>رسیدگی‌شده</span>
+            <h2 id="resolvedTickets">۰</h2>
+            <small>درخواست‌های تکمیل‌شده</small>
+          </div>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>ثبت درخواست پشتیبانی</h2>
+          </div>
+
+          <form id="supportForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="ticketTitle">عنوان مشکل</label>
+                <input id="ticketTitle" type="text" maxlength="100" required />
+              </div>
+
+              <div class="form-group">
+                <label for="ticketCategory">دسته‌بندی</label>
+                <select id="ticketCategory" required>
+                  <option value="نرم‌افزار">مشکل نرم‌افزاری</option>
+                  <option value="شبکه">شبکه و اینترنت</option>
+                  <option value="حساب کاربری">حساب‌های کاربری</option>
+                  <option value="سایر">سایر</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="ticketDescription">شرح مشکل</label>
+              <textarea
+                id="ticketDescription"
+                rows="4"
+                maxlength="1000"
+                required
+              ></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="primary-btn">ثبت درخواست</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="content-section">
+          <div class="section-header">
+            <h2>درخواست‌های پشتیبانی</h2>
+            <input
+              type="text"
+              id="ticketSearch"
+              placeholder="جست‌وجو در درخواست‌ها"
+            />
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>عنوان</th>
+                  <th>دسته‌بندی</th>
+                  <th>تاریخ ثبت</th>
+                  <th>وضعیت</th>
+                  <th>عملیات</th>
+                </tr>
+              </thead>
+              <tbody id="ticketsTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyTickets" class="empty-message">
+            هنوز درخواستی ثبت نشده است.
+          </p>
+        </section>
+      </main>
+    </div>
+
+    <script src="../JS/access.js"></script>
+    <script src="../JS/app.js"></script>
+    <script src="../JS/support.js"></script>
+  </body>
+</html>

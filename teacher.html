@@ -166,6 +166,28 @@
           ></div>
           <button type="submit">ثبت حضور و غیاب</button>
         </form>
+        <div class="teacher-attendance-history">
+          <h3>تاریخچه حضور و غیاب</h3>
+
+          <label for="attendanceHistoryClass">انتخاب کلاس</label>
+          <select id="attendanceHistoryClass">
+            <option value="">انتخاب کلاس</option>
+          </select>
+
+          <div class="teacher-table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>تاریخ جلسه</th>
+                  <th>نام زبان‌آموز</th>
+                  <th>شماره پرونده</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="teacherAttendanceHistoryTable"></tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <section id="grades" class="teacher-section">
@@ -211,6 +233,7 @@
       </section>
     </main>
 
+    <script src="JS/demo-data.js"></script>
     <script src="JS/teacher-access.js"></script>
     <script src="JS/teacher-panel.js"></script>
   </body>

@@ -540,6 +540,70 @@ function renderAttendanceStudents() {
 }
 
 // -------------------------------------
+// 12.5 Attendance History
+// -------------------------------------
+
+function loadAttendanceHistoryCourses() {
+  myCourses = getMyCourses();
+
+  const select = byId("attendanceHistoryClass");
+  if (!select) return;
+
+  select.innerHTML = '<option value="">انتخاب کلاس</option>';
+
+  myCourses.forEach((course) => {
+    const option = document.createElement("option");
+    option.value = course.id;
+    option.textContent = course.name;
+    select.appendChild(option);
+  });
+}
+
+function renderAttendanceHistory() {
+  const courseId = byId("attendanceHistoryClass")?.value;
+  const table = byId("teacherAttendanceHistoryTable");
+
+  if (!table) return;
+
+  table.innerHTML = "";
+
+  if (!courseId) {
+    table.innerHTML = emptyRow("ابتدا کلاس را انتخاب کنید.", 4);
+    return;
+  }
+
+  attendance = getStorageData("attendance");
+
+  const records = attendance
+    .filter((record) => String(record.courseId) === String(courseId))
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)));
+
+  if (!records.length) {
+    table.innerHTML = emptyRow("هنوز حضور و غیابی ثبت نشده است.", 4);
+    return;
+  }
+
+  records.forEach((record) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      formatDate(record.date),
+      record.studentName || "-",
+      record.fileNumber || "-",
+      record.status || "-",
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    table.appendChild(row);
+  });
+}
+
+// -------------------------------------
 // 13. Save Attendance
 // -------------------------------------
 
@@ -1013,6 +1077,10 @@ function setupTeacherEvents() {
   byId("gradeStudent")?.addEventListener("change", loadExistingGrade);
 
   byId("teacherGradeForm")?.addEventListener("submit", saveGrade);
+  byId("attendanceHistoryClass")?.addEventListener(
+    "change",
+    renderAttendanceHistory,
+  );
 
   ["gradeQuiz", "gradeMidterm", "gradeFinal", "gradeActivity"].forEach((id) => {
     byId(id)?.addEventListener("input", calculateGradeAverage);
@@ -1038,6 +1106,8 @@ function initTeacherPanel() {
 
   loadAttendanceCourses();
   loadGradeCourses();
+  loadAttendanceHistoryCourses();
+  renderAttendanceHistory();
 
   renderTeacherNotifications();
 

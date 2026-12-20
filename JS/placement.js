@@ -3,19 +3,26 @@
 ===================================== */
 
 // -------------------------------------
-// 1. HTML Elements
+// 1. DOM Elements
 // -------------------------------------
 
 const studentSelect = document.getElementById("placementStudent");
 const placementForm = document.getElementById("placementForm");
 const placementTable = document.getElementById("placementTable");
 
+const requestForm = document.getElementById("requestForm");
+const requestStudent = document.getElementById("requestStudent");
+const requestsTable = document.getElementById("requestsTable");
+
+const requestSection = document.getElementById("requestSection");
+const examSection = document.getElementById("examSection");
+
 const waitingCount = document.getElementById("waitingCount");
 const examCount = document.getElementById("examCount");
 const levelCount = document.getElementById("levelCount");
 
 // -------------------------------------
-// 2. User Permissions
+// 2. Current User And Permissions
 // -------------------------------------
 
 function getCurrentUser() {
@@ -27,13 +34,20 @@ function getCurrentUser() {
 }
 
 const currentUser = getCurrentUser();
+const role = currentUser.role;
 
-const allowedRoles = ["manager", "academic", "reception"];
+const canManagePlacement = ["manager", "academic"].includes(role);
+const canRequestPlacement = role === "reception";
 
-const canManagePlacement = allowedRoles.includes(currentUser.role);
+// Reception sees request form.
+// Academic and Manager see exam form.
 
-if (!canManagePlacement && placementForm) {
-  placementForm.style.display = "none";
+if (requestSection) {
+  requestSection.style.display = canRequestPlacement ? "" : "none";
+}
+
+if (examSection) {
+  examSection.style.display = canManagePlacement ? "" : "none";
 }
 
 // -------------------------------------
@@ -52,11 +66,16 @@ function getStorageData(key) {
 
 let students = getStorageData("students");
 let placements = getStorageData("placements");
+let placementRequests = getStorageData("placementRequests");
 
 function saveData() {
   try {
     localStorage.setItem("students", JSON.stringify(students));
     localStorage.setItem("placements", JSON.stringify(placements));
+    localStorage.setItem(
+      "placementRequests",
+      JSON.stringify(placementRequests),
+    );
     return true;
   } catch (error) {
     console.error("Error saving placement data:", error);
@@ -68,15 +87,6 @@ function saveData() {
 // -------------------------------------
 // 4. Helpers
 // -------------------------------------
-
-function normalizeDigits(value) {
-  const persianDigits = "۰۱۲۳۴۵۶۷۸۹";
-  const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
-
-  return String(value || "")
-    .replace(/[۰-۹]/g, (digit) => persianDigits.indexOf(digit))
-    .replace(/[٠-٩]/g, (digit) => arabicDigits.indexOf(digit));
-}
 
 function getStudentName(student) {
   return (
@@ -92,22 +102,27 @@ function getStudentByFileNumber(fileNumber) {
   );
 }
 
+function refreshStorageData() {
+  students = getStorageData("students");
+  placements = getStorageData("placements");
+  placementRequests = getStorageData("placementRequests");
+}
+
 // -------------------------------------
 // 5. Load Students
 // -------------------------------------
 
-function loadStudents() {
-  if (!studentSelect) return;
+function fillStudentSelect(selectElement) {
+  if (!selectElement) return;
 
-  students = getStorageData("students");
+  const previousValue = selectElement.value;
 
-  studentSelect.innerHTML = "";
+  selectElement.innerHTML = "";
 
   const defaultOption = document.createElement("option");
   defaultOption.value = "";
   defaultOption.textContent = "انتخاب کنید";
-
-  studentSelect.appendChild(defaultOption);
+  selectElement.appendChild(defaultOption);
 
   students.forEach((student) => {
     const option = document.createElement("option");
@@ -115,8 +130,22 @@ function loadStudents() {
     option.value = student.fileNumber;
     option.textContent = `${getStudentName(student)} - پرونده ${student.fileNumber}`;
 
-    studentSelect.appendChild(option);
+    selectElement.appendChild(option);
   });
+
+  if (
+    previousValue &&
+    [...selectElement.options].some((option) => option.value === previousValue)
+  ) {
+    selectElement.value = previousValue;
+  }
+}
+
+function loadStudents() {
+  refreshStorageData();
+
+  fillStudentSelect(studentSelect);
+  fillStudentSelect(requestStudent);
 }
 
 // -------------------------------------
@@ -124,11 +153,10 @@ function loadStudents() {
 // -------------------------------------
 
 function renderStatistics() {
-  students = getStorageData("students");
-  placements = getStorageData("placements");
+  refreshStorageData();
 
-  const waiting = students.filter(
-    (student) => student.status === "در انتظار تعیین سطح" || !student.status,
+  const waiting = placementRequests.filter(
+    (request) => request.status === "در انتظار تعیین سطح",
   ).length;
 
   const placed = students.filter(
@@ -152,30 +180,40 @@ function renderStatistics() {
 }
 
 // -------------------------------------
-// 7. Render Placement History
+// 7. Render Placement Requests
 // -------------------------------------
 
-function renderPlacements() {
-  if (!placementTable) return;
+function renderRequests() {
+  if (!requestsTable) return;
 
-  placements = getStorageData("placements");
+  refreshStorageData();
+  requestsTable.innerHTML = "";
 
-  placementTable.innerHTML = "";
-
-  const sortedPlacements = [...placements].sort((a, b) =>
-    String(b.date || "").localeCompare(String(a.date || "")),
+  const sortedRequests = [...placementRequests].sort((a, b) =>
+    String(b.createdAt || "").localeCompare(String(a.createdAt || "")),
   );
 
-  sortedPlacements.forEach((placement) => {
+  if (sortedRequests.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.textContent = "هنوز درخواستی ثبت نشده است.";
+    row.appendChild(cell);
+    requestsTable.appendChild(row);
+    return;
+  }
+
+  sortedRequests.forEach((request) => {
     const row = document.createElement("tr");
 
     const values = [
-      placement.studentName,
-      placement.date,
-      placement.type,
-      placement.score,
-      placement.level,
-      placement.examiner,
+      request.studentName,
+      request.fileNumber,
+      request.date,
+      request.type,
+      request.notes || "-",
+      request.status,
     ];
 
     values.forEach((value) => {
@@ -184,14 +222,131 @@ function renderPlacements() {
       row.appendChild(cell);
     });
 
-    placementTable.appendChild(row);
+    requestsTable.appendChild(row);
   });
+}
+
+// -------------------------------------
+// 8. Render Placement History
+// -------------------------------------
+
+function renderPlacements() {
+  if (!placementTable) return;
+
+  refreshStorageData();
+  placementTable.innerHTML = "";
+
+  const sortedPlacements = [...placements].sort((a, b) =>
+    String(b.date || "").localeCompare(String(a.date || "")),
+  );
+
+  if (sortedPlacements.length === 0) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+
+    cell.colSpan = 6;
+    cell.textContent = "هنوز نتیجه آزمونی ثبت نشده است.";
+    row.appendChild(cell);
+    placementTable.appendChild(row);
+  } else {
+    sortedPlacements.forEach((placement) => {
+      const row = document.createElement("tr");
+
+      const values = [
+        placement.studentName,
+        placement.date,
+        placement.type,
+        placement.score,
+        placement.level,
+        placement.examiner,
+      ];
+
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value ?? "-";
+        row.appendChild(cell);
+      });
+
+      placementTable.appendChild(row);
+    });
+  }
 
   renderStatistics();
 }
 
 // -------------------------------------
-// 8. Validate Placement
+// 9. Submit Placement Request
+// -------------------------------------
+
+if (requestForm) {
+  requestForm.addEventListener("submit", function (event) {
+    event.preventDefault();
+
+    if (!canRequestPlacement) {
+      alert("شما اجازه ثبت درخواست تعیین سطح را ندارید.");
+      return;
+    }
+
+    refreshStorageData();
+
+    const fileNumber = String(requestStudent.value || "");
+    const student = getStudentByFileNumber(fileNumber);
+
+    if (!student) {
+      alert("لطفاً یک زبان‌آموز معتبر انتخاب کنید.");
+      return;
+    }
+
+    const hasPendingRequest = placementRequests.some(
+      (request) =>
+        String(request.fileNumber) === String(student.fileNumber) &&
+        request.status === "در انتظار تعیین سطح",
+    );
+
+    if (hasPendingRequest) {
+      alert("برای این زبان‌آموز قبلاً درخواست تعیین سطح ثبت شده است.");
+      return;
+    }
+
+    const request = {
+      id: crypto.randomUUID ? crypto.randomUUID() : `request-${Date.now()}`,
+
+      fileNumber: student.fileNumber,
+      studentName: getStudentName(student),
+
+      date: document.getElementById("requestDate").value,
+      type: document.getElementById("requestType").value,
+      notes: document.getElementById("requestNotes").value.trim(),
+
+      status: "در انتظار تعیین سطح",
+
+      createdAt: new Date().toISOString(),
+      createdBy: currentUser.username || "reception",
+    };
+
+    if (!request.date || !request.type) {
+      alert("لطفاً اطلاعات الزامی درخواست را وارد کنید.");
+      return;
+    }
+
+    placementRequests.push(request);
+
+    if (!saveData()) {
+      placementRequests.pop();
+      return;
+    }
+
+    requestForm.reset();
+
+    renderRequests();
+    renderStatistics();
+
+    alert("درخواست تعیین سطح با موفقیت ثبت شد.");
+  });
+}
+
+// -------------------------------------
+// 10. Validate Exam Result
 // -------------------------------------
 
 function validatePlacement(placement) {
@@ -228,7 +383,7 @@ function validatePlacement(placement) {
 }
 
 // -------------------------------------
-// 9. Submit Placement Form
+// 11. Submit Exam Result
 // -------------------------------------
 
 if (placementForm) {
@@ -240,11 +395,9 @@ if (placementForm) {
       return;
     }
 
-    students = getStorageData("students");
-    placements = getStorageData("placements");
+    refreshStorageData();
 
     const fileNumber = String(studentSelect.value || "");
-
     const student = getStudentByFileNumber(fileNumber);
 
     if (!student) {
@@ -252,23 +405,17 @@ if (placementForm) {
       return;
     }
 
-    const scoreInput = document.getElementById("examScore");
-
     const placement = {
       id: Date.now(),
       fileNumber: student.fileNumber,
       studentName: getStudentName(student),
 
       date: document.getElementById("placementDate").value,
-
       type: document.getElementById("examType").value,
-
-      score: Number(scoreInput.value),
-
+      score: Number(document.getElementById("examScore").value),
       level: document.getElementById("assignedLevel").value,
 
       examiner: document.getElementById("examiner").value.trim(),
-
       notes: document.getElementById("placementNotes").value.trim(),
 
       createdAt: new Date().toISOString(),
@@ -276,19 +423,35 @@ if (placementForm) {
 
     if (!validatePlacement(placement)) return;
 
-    const previousStudents = JSON.stringify(students);
-    const previousPlacements = JSON.stringify(placements);
+    const oldStudents = JSON.stringify(students);
+    const oldPlacements = JSON.stringify(placements);
+    const oldRequests = JSON.stringify(placementRequests);
 
-    // Save exam history
     placements.push(placement);
 
-    // Update student's latest placement result
     student.level = placement.level;
     student.status = "تعیین سطح شده";
 
+    // Complete pending request, if one exists.
+    placementRequests = placementRequests.map((request) => {
+      if (
+        String(request.fileNumber) === String(student.fileNumber) &&
+        request.status === "در انتظار تعیین سطح"
+      ) {
+        return {
+          ...request,
+          status: "تعیین سطح انجام شد",
+          completedAt: new Date().toISOString(),
+        };
+      }
+
+      return request;
+    });
+
     if (!saveData()) {
-      students = JSON.parse(previousStudents);
-      placements = JSON.parse(previousPlacements);
+      students = JSON.parse(oldStudents);
+      placements = JSON.parse(oldPlacements);
+      placementRequests = JSON.parse(oldRequests);
       return;
     }
 
@@ -296,42 +459,35 @@ if (placementForm) {
 
     loadStudents();
     renderPlacements();
+    renderRequests();
 
-    alert("نتیجه تعیین سطح با موفقیت ثبت شد.");
+    alert("نتیجه آزمون با موفقیت ثبت شد.");
   });
 }
 
 // -------------------------------------
-// 10. Reset Form
-// -------------------------------------
-
-if (placementForm) {
-  placementForm.addEventListener("reset", function () {
-    // Native HTML reset handles form fields.
-  });
-}
-
-// -------------------------------------
-// 11. Storage Events
+// 12. Storage Events
 // -------------------------------------
 
 window.addEventListener("storage", function (event) {
   if (
     event.key === "students" ||
     event.key === "placements" ||
+    event.key === "placementRequests" ||
     event.key === null
   ) {
-    students = getStorageData("students");
-    placements = getStorageData("placements");
-
     loadStudents();
     renderPlacements();
+    renderRequests();
+    renderStatistics();
   }
 });
 
 // -------------------------------------
-// 12. Initial Load
+// 13. Initial Load
 // -------------------------------------
 
 loadStudents();
 renderPlacements();
+renderRequests();
+renderStatistics();

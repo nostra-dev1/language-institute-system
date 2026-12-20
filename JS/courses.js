@@ -44,7 +44,6 @@ function getStorageData(key) {
 
 let courses = getStorageData("courses");
 let teachers = getStorageData("teachers");
-
 let enrollments = getStorageData("enrollments");
 
 function saveCourses() {
@@ -297,6 +296,9 @@ if (courseForm) {
 
     const capacity = Number(capacityValue);
 
+    const tuitionValue = document.getElementById("courseTuition").value;
+    const tuition = Number(tuitionValue);
+
     const room = document.getElementById("courseRoom").value.trim();
 
     const description = document
@@ -319,7 +321,10 @@ if (courseForm) {
       !capacityValue ||
       !Number.isInteger(capacity) ||
       capacity < 1 ||
-      capacity > 40
+      capacity > 40 ||
+      !tuitionValue ||
+      !Number.isFinite(tuition) ||
+      tuition <= 0
     ) {
       alert("لطفاً اطلاعات الزامی را به‌درستی وارد کنید.");
       return;
@@ -362,6 +367,7 @@ if (courseForm) {
       capacity,
       room,
       description,
+      tuition,
       enrolled: 0,
       status: "فعال",
     };

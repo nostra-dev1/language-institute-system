@@ -1144,4 +1144,77 @@ tbody tr:last-child td {
   .quick-actions {
     grid-template-columns: 1fr;
   }
+  /* =====================================
+   USERS & SUPPORT PAGES
+===================================== */
+
+  /* Secondary Button */
+
+  .secondary-btn {
+    padding: 10px 17px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 9px;
+    background: var(--color-surface);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+    font-weight: 600;
+    transition: var(--transition);
+  }
+
+  .secondary-btn:hover {
+    background: var(--color-surface-secondary);
+    color: var(--color-text-primary);
+  }
+
+  /* Search Inputs */
+
+  #userSearch,
+  #ticketSearch {
+    width: 260px;
+    max-width: 100%;
+    padding: 10px 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--color-text-primary);
+    font-family: var(--font-primary);
+    font-size: 12px;
+    outline: none;
+    transition: var(--transition);
+  }
+
+  #userSearch:focus,
+  #ticketSearch:focus {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(208, 0, 36, 0.08);
+  }
+
+  /* Support Form */
+
+  #supportForm textarea {
+    width: 100%;
+    min-height: 110px;
+  }
+
+  /* Users Form */
+
+  #userForm input,
+  #userForm select,
+  #supportForm input,
+  #supportForm select {
+    font-family: var(--font-primary);
+  }
+
+  /* Responsive */
+
+  @media (max-width: 600px) {
+    #userSearch,
+    #ticketSearch {
+      width: 100%;
+    }
+
+    .secondary-btn {
+      max-width: 100%;
+    }
+  }
 }

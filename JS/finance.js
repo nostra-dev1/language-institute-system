@@ -149,16 +149,49 @@ function getTodayDate() {
   return new Intl.DateTimeFormat("fa-IR").format(new Date());
 }
 
-function getStudentName(fileNumber, fallback = "") {
-  if (fallback) return fallback;
+function getPersianYearMonth(date) {
+  const parts = new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "2-digit",
+  }).formatToParts(date);
 
-  const student = students.find(
-    (item) => String(item.fileNumber) === String(fileNumber),
+  const year = parts.find((part) => part.type === "year")?.value;
+  const month = parts.find((part) => part.type === "month")?.value;
+
+  return `${normalizeDigits(year)}-${normalizeDigits(month).padStart(2, "0")}`;
+}
+
+function getPaymentYearMonth(payment) {
+  // New transactions have an exact ISO timestamp.
+  if (payment.createdAt) {
+    const date = new Date(payment.createdAt);
+
+    if (!Number.isNaN(date.getTime())) {
+      return getPersianYearMonth(date);
+    }
+  }
+
+  // Compatibility with older transactions.
+  const normalizedDate = normalizeDigits(payment.date || "");
+  const match = normalizedDate.match(/(\d{4})[\/-](\d{1,2})/);
+
+  if (!match) return null;
+
+  return `${match[1]}-${match[2].padStart(2, "0")}`;
+}
+
+function getStudentName(fileNumber, fallback = "", studentId = null) {
+  const student = students.find((item) =>
+    studentId && item.id
+      ? String(item.id) === String(studentId)
+      : String(item.fileNumber) === String(fileNumber),
   );
 
-  return student
-    ? `${student.firstName || ""} ${student.lastName || ""}`.trim()
-    : "-";
+  if (student) {
+    return `${student.firstName || ""} ${student.lastName || ""}`.trim();
+  }
+
+  return fallback || "-";
 }
 
 // -------------------------------------
@@ -391,18 +424,29 @@ if (tuitionForm) {
     }
 
     const tuitionId = generateId();
-
     const tuition = {
       id: tuitionId,
+
+      enrollmentId: enrollment.id,
+      studentId: enrollment.studentId || null,
+
       fileNumber,
-      studentName: getStudentName(fileNumber, enrollment.studentName),
+      studentName: getStudentName(
+        fileNumber,
+        enrollment.studentName,
+        enrollment.studentId,
+      ),
+
       courseId,
       courseName: enrollment.courseName,
+
       amount,
       paid: firstPayment,
       plan,
       installmentCount,
+
       status: firstPayment >= amount ? "تسویه‌شده" : "بدهکار",
+
       createdAt: new Date().toISOString(),
     };
 
@@ -417,7 +461,9 @@ if (tuitionForm) {
         amount: firstPayment,
         method: "پرداخت اولیه",
         date: getTodayDate(),
+        createdAt: new Date().toISOString(),
         trackingCode: generateTrackingCode(),
+        createdAt: new Date().toISOString(),
         description: "پرداخت اولیه شهریه",
       });
     }
@@ -500,12 +546,19 @@ if (paymentForm) {
 
     const payment = {
       id: generateId(),
+
       tuitionId: tuition.id,
+      enrollmentId: tuition.enrollmentId || null,
+      studentId: tuition.studentId || null,
+
       studentName: tuition.studentName,
+
       amount,
       method,
       date: getTodayDate(),
+
       trackingCode: generateTrackingCode(),
+
       description: $("paymentDescription")?.value.trim() || "",
     };
 
@@ -524,6 +577,135 @@ if (paymentForm) {
 
     alert("پرداخت با موفقیت ثبت شد.");
   });
+}
+
+// -------------------------------------
+// 10.5. Financial Reports
+// -------------------------------------
+
+function renderFinancialReports() {
+  const reportSection = $("financeReports");
+
+  if (!reportSection) return;
+
+  if (!canManageFinance) {
+    reportSection.style.display = "none";
+    return;
+  }
+
+  reportSection.style.display = "block";
+
+  // Current Persian month
+  const currentMonth = getPersianYearMonth(new Date());
+
+  const monthLabel = new Intl.DateTimeFormat("fa-IR", {
+    year: "numeric",
+    month: "long",
+  }).format(new Date());
+
+  if ($("reportMonth")) {
+    $("reportMonth").textContent = monthLabel;
+  }
+
+  // Monthly income
+  const monthlyIncome = payments
+    .filter((payment) => getPaymentYearMonth(payment) === currentMonth)
+    .reduce((sum, payment) => {
+      const amount = Number(payment.amount);
+
+      return sum + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+    }, 0);
+
+  if ($("monthlyIncome")) {
+    $("monthlyIncome").textContent = formatMoney(monthlyIncome);
+  }
+
+  // Income grouped by course
+  const courseReports = new Map();
+
+  tuitions.forEach((tuition) => {
+    const courseId = String(
+      tuition.courseId || tuition.courseName || "unknown",
+    );
+
+    if (!courseReports.has(courseId)) {
+      courseReports.set(courseId, {
+        courseName: tuition.courseName || "کلاس بدون نام",
+        totalTuition: 0,
+        totalPaid: 0,
+        totalDebt: 0,
+      });
+    }
+
+    const report = courseReports.get(courseId);
+
+    report.totalTuition += Number(tuition.amount) || 0;
+    report.totalPaid += getPaidAmount(tuition);
+    report.totalDebt += getRemaining(tuition);
+  });
+
+  const classTable = $("incomeByClassTable");
+
+  if (classTable) {
+    classTable.innerHTML = "";
+
+    courseReports.forEach((report) => {
+      const row = document.createElement("tr");
+
+      [
+        report.courseName,
+        formatMoney(report.totalTuition),
+        formatMoney(report.totalPaid),
+        formatMoney(report.totalDebt),
+      ].forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      classTable.appendChild(row);
+    });
+  }
+
+  if ($("emptyClassReports")) {
+    $("emptyClassReports").style.display = courseReports.size
+      ? "none"
+      : "block";
+  }
+
+  // Debtors report
+  const debtorsTable = $("debtorsTable");
+
+  const debtors = tuitions.filter((tuition) => getRemaining(tuition) > 0);
+
+  if (debtorsTable) {
+    debtorsTable.innerHTML = "";
+
+    debtors.forEach((tuition) => {
+      const row = document.createElement("tr");
+
+      const values = [
+        tuition.studentName || "-",
+        tuition.fileNumber || "-",
+        tuition.courseName || "-",
+        formatMoney(tuition.amount),
+        formatMoney(getPaidAmount(tuition)),
+        formatMoney(getRemaining(tuition)),
+      ];
+
+      values.forEach((value) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      });
+
+      debtorsTable.appendChild(row);
+    });
+  }
+
+  if ($("emptyDebtors")) {
+    $("emptyDebtors").style.display = debtors.length ? "none" : "block";
+  }
 }
 
 // -------------------------------------
@@ -654,6 +836,7 @@ function renderFinance() {
   if ($("totalDebt")) {
     $("totalDebt").textContent = formatMoney(totalDebtAmount);
   }
+  renderFinancialReports();
 }
 
 // -------------------------------------
@@ -707,6 +890,7 @@ window.addEventListener("storage", function (event) {
 if (!canManageFinance) {
   if (tuitionForm) tuitionForm.style.display = "none";
   if (paymentForm) paymentForm.style.display = "none";
+  if ($("financeReports")) $("financeReports").style.display = "none";
 
   alert("شما اجازه ثبت و مدیریت امور مالی را ندارید.");
 } else {

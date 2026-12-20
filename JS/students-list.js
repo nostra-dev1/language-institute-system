@@ -33,6 +33,8 @@ const role = currentUser?.role || "";
 const canEdit = ["manager", "academic", "reception"].includes(role);
 const canDelete = role === "manager";
 
+const canViewStudentCredentials = ["manager", "reception"].includes(role);
+
 // -------------------------------------
 // 3. Storage Helpers
 // -------------------------------------
@@ -248,6 +250,7 @@ function renderStudents() {
 
       if (index === 5) {
         const badge = document.createElement("span");
+
         badge.className = isPending(student)
           ? "status pending-status"
           : "status";
@@ -270,12 +273,32 @@ function renderStudents() {
     viewBtn.type = "button";
     viewBtn.className = "view-btn";
     viewBtn.textContent = "مشاهده";
+
     viewBtn.addEventListener("click", () => showStudent(student));
 
     actions.appendChild(viewBtn);
 
+    // Student Login Credentials Button
+
+    if (canViewStudentCredentials) {
+      const credentialsBtn = document.createElement("button");
+
+      credentialsBtn.type = "button";
+      credentialsBtn.className = "view-btn";
+      credentialsBtn.textContent = "اطلاعات ورود";
+
+      credentialsBtn.addEventListener("click", () =>
+        showStudentCredentials(student),
+      );
+
+      actions.appendChild(credentialsBtn);
+    }
+
+    // Edit Button
+
     if (canEdit) {
       const editBtn = document.createElement("button");
+
       editBtn.type = "button";
       editBtn.className = "edit-btn";
       editBtn.textContent = "ویرایش";
@@ -285,8 +308,11 @@ function renderStudents() {
       actions.appendChild(editBtn);
     }
 
+    // Delete Button
+
     if (canDelete) {
       const deleteBtn = document.createElement("button");
+
       deleteBtn.type = "button";
       deleteBtn.className = "delete-btn";
       deleteBtn.textContent = "حذف";
@@ -306,23 +332,150 @@ function renderStudents() {
 }
 
 // -------------------------------------
-// 8. View Student
+// 8. Student Finance Helpers
+// -------------------------------------
+
+function getStudentFinance(student) {
+  let tuitions = [];
+  let payments = [];
+
+  try {
+    const tuitionData = JSON.parse(localStorage.getItem("tuitions"));
+    const paymentData = JSON.parse(localStorage.getItem("payments"));
+
+    tuitions = Array.isArray(tuitionData) ? tuitionData : [];
+    payments = Array.isArray(paymentData) ? paymentData : [];
+  } catch (error) {
+    console.error("Error loading student finance:", error);
+  }
+
+  const myTuitions = tuitions.filter((tuition) => {
+    if (tuition.studentId) {
+      return String(tuition.studentId) === String(student.id);
+    }
+
+    return String(tuition.fileNumber) === String(student.fileNumber);
+  });
+
+  let totalTuition = 0;
+  let totalPaid = 0;
+  let totalDebt = 0;
+
+  const details = myTuitions.map((tuition) => {
+    const amount = Number(tuition.amount) || 0;
+
+    const recordedPayments = payments
+      .filter((payment) => String(payment.tuitionId) === String(tuition.id))
+      .reduce((sum, payment) => {
+        const value = Number(payment.amount);
+
+        return sum + (Number.isFinite(value) && value > 0 ? value : 0);
+      }, 0);
+
+    const paid = Math.max(Number(tuition.paid) || 0, recordedPayments);
+    const remaining = Math.max(0, amount - paid);
+
+    totalTuition += amount;
+    totalPaid += paid;
+    totalDebt += remaining;
+
+    return {
+      courseName: tuition.courseName || "-",
+      amount,
+      paid,
+      remaining,
+    };
+  });
+
+  return {
+    totalTuition,
+    totalPaid,
+    totalDebt,
+    details,
+  };
+}
+
+function formatStudentMoney(value) {
+  return `${Number(value || 0).toLocaleString("fa-IR")} تومان`;
+}
+
+// -------------------------------------
+// 9. View Student
 // -------------------------------------
 
 function showStudent(student) {
+  const finance = getStudentFinance(student);
+
+  const financeDetails = finance.details.length
+    ? finance.details
+        .map(
+          (item) =>
+            `${item.courseName}
+شهریه: ${formatStudentMoney(item.amount)}
+پرداخت‌شده: ${formatStudentMoney(item.paid)}
+باقی‌مانده: ${formatStudentMoney(item.remaining)}`,
+        )
+        .join("\n\n")
+    : "هنوز شهریه‌ای برای این دانش‌آموز ثبت نشده است.";
+
   alert(
-    `نام: ${getFullName(student)}\n` +
-      `شماره پرونده: ${student.fileNumber || "-"}\n` +
-      `کد ملی: ${student.nationalId || "-"}\n` +
-      `تلفن: ${student.phone || "-"}\n` +
-      `تاریخ تولد: ${student.birthDate || "-"}\n` +
-      `سطح: ${student.level || "تعیین‌نشده"}\n` +
-      `وضعیت: ${getStudentStatus(student)}`,
+    `اطلاعات دانش‌آموز
+
+نام و نام خانوادگی: ${getFullName(student)}
+شماره پرونده: ${student.fileNumber || "-"}
+کد ملی: ${student.nationalId || "-"}
+شماره تماس: ${student.phone || "-"}
+تاریخ تولد: ${student.birthDate || "-"}
+سطح: ${student.level || "-"}
+وضعیت: ${getStudentStatus(student)}
+
+--------------------
+اطلاعات مالی
+
+مجموع شهریه: ${formatStudentMoney(finance.totalTuition)}
+مجموع پرداختی: ${formatStudentMoney(finance.totalPaid)}
+مجموع بدهی: ${formatStudentMoney(finance.totalDebt)}
+
+جزئیات شهریه‌ها:
+
+${financeDetails}`,
   );
 }
 
 // -------------------------------------
-// 9. Edit Student
+// 10. Student Login Credentials
+// -------------------------------------
+
+function showStudentCredentials(student) {
+  if (!canViewStudentCredentials) {
+    alert("شما اجازه مشاهده اطلاعات ورود را ندارید.");
+    return;
+  }
+
+  if (!student.loginUsername || !student.loginPassword) {
+    alert("اطلاعات ورود این دانش‌آموز ثبت نشده است.");
+    return;
+  }
+
+  alert(
+    `اطلاعات ورود زبان‌آموز
+
+نام: ${getFullName(student)}
+
+شماره پرونده: ${student.fileNumber || "-"}
+
+نام کاربری: ${student.loginUsername}
+
+رمز عبور: ${student.loginPassword}
+
+--------------------
+
+این اطلاعات را در اختیار خود زبان‌آموز قرار دهید.`,
+  );
+}
+
+// -------------------------------------
+// 11. Edit Student
 // -------------------------------------
 
 function editStudent(fileNumber) {
@@ -363,7 +516,7 @@ function editStudent(fileNumber) {
 }
 
 // -------------------------------------
-// 10. Delete Student
+// 12. Delete Student
 // -------------------------------------
 
 function deleteStudent(fileNumber) {
@@ -393,7 +546,7 @@ function deleteStudent(fileNumber) {
 }
 
 // -------------------------------------
-// 11. New Student Button
+// 13. New Student Button
 // -------------------------------------
 
 if (newStudentBtn) {
@@ -407,7 +560,7 @@ if (newStudentBtn) {
 }
 
 // -------------------------------------
-// 12. Events
+// 14. Events
 // -------------------------------------
 
 searchInput?.addEventListener("input", renderStudents);
@@ -421,7 +574,7 @@ window.addEventListener("storage", (event) => {
 });
 
 // -------------------------------------
-// 13. Initial Setup
+// 15. Initial Setup
 // -------------------------------------
 
 ensureStudentAccounts();

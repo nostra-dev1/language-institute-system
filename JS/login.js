@@ -11,29 +11,107 @@ const loginForm = document.getElementById("loginForm");
 const rolePages = {
   manager: "dashboard.html",
   academic: "dashboard.html",
-  supervisor: "dashboard.html",
   finance: "dashboard.html",
   reception: "dashboard.html",
+  it: "dashboard.html",
   teacher: "teacher.html",
   student: "student.html",
-  it: "dashboard.html",
+  public_relations: "dashboard.html",
 };
 
 // -------------------------------------
-// 2. Demo Accounts
+// 2. Default User Accounts
 // -------------------------------------
 
-const demoAccounts = [
-  { username: "manager", password: "1234", role: "manager" },
-  { username: "academic", password: "1234", role: "academic" },
-  { username: "supervisor", password: "1234", role: "supervisor" },
-  { username: "finance", password: "1234", role: "finance" },
-  { username: "reception", password: "1234", role: "reception" },
-  { username: "it", password: "1234", role: "it" },
+const defaultAccounts = [
+  {
+    username: "manager",
+    password: "1234",
+    role: "manager",
+    fullName: "مدیر آموزشگاه",
+    status: "فعال",
+  },
+  {
+    username: "academic",
+    password: "1234",
+    role: "academic",
+    fullName: "مدیر آموزشی",
+    status: "فعال",
+  },
+  {
+    username: "finance",
+    password: "1234",
+    role: "finance",
+    fullName: "مسئول مالی",
+    status: "فعال",
+  },
+  {
+    username: "reception",
+    password: "1234",
+    role: "reception",
+    fullName: "مسئول پذیرش",
+    status: "فعال",
+  },
+  {
+    username: "it",
+    password: "1234",
+    role: "it",
+    fullName: "مسئول IT",
+    status: "فعال",
+  },
 ];
 
 // -------------------------------------
-// 3. Storage Helper
+// 3. Demo Staff Accounts
+// -------------------------------------
+
+const demoStaffAccounts = [
+  {
+    username: "demo_manager",
+    password: "Lingua@101",
+    role: "manager",
+    fullName: "مدیر آموزشگاه (Demo)",
+    status: "فعال",
+  },
+  {
+    username: "demo_academic",
+    password: "Lingua@102",
+    role: "academic",
+    fullName: "مدیر آموزشی (Demo)",
+    status: "فعال",
+  },
+  {
+    username: "demo_reception",
+    password: "Lingua@103",
+    role: "reception",
+    fullName: "مسئول پذیرش (Demo)",
+    status: "فعال",
+  },
+  {
+    username: "demo_finance",
+    password: "Lingua@104",
+    role: "finance",
+    fullName: "مسئول مالی (Demo)",
+    status: "فعال",
+  },
+  {
+    username: "demo_it",
+    password: "Lingua@105",
+    role: "it",
+    fullName: "مسئول IT (Demo)",
+    status: "فعال",
+  },
+  {
+    username: "demo_pr",
+    password: "Lingua@106",
+    role: "public_relations",
+    fullName: "مسئول روابط عمومی (Demo)",
+    status: "فعال",
+  },
+];
+
+// -------------------------------------
+// 4. Storage Helper
 // -------------------------------------
 
 function getStorageData(key) {
@@ -47,7 +125,73 @@ function getStorageData(key) {
 }
 
 // -------------------------------------
-// 4. Login
+// 5. Username Helper
+// -------------------------------------
+
+function normalizeUsername(value) {
+  return String(value || "")
+    .trim()
+    .toLowerCase();
+}
+
+// -------------------------------------
+// 6. Initialize User Accounts
+// -------------------------------------
+
+function getUserAccounts() {
+  let accounts = [];
+
+  try {
+    const savedAccounts = JSON.parse(localStorage.getItem("userAccounts"));
+
+    accounts = Array.isArray(savedAccounts)
+      ? savedAccounts
+      : [...defaultAccounts];
+
+    // Add missing default accounts
+    defaultAccounts.forEach((newAccount) => {
+      const index = accounts.findIndex(
+        (account) =>
+          normalizeUsername(account.username) ===
+          normalizeUsername(newAccount.username),
+      );
+
+      if (index === -1) {
+        accounts.push(newAccount);
+      }
+    });
+
+    // Add or update demo staff accounts
+    demoStaffAccounts.forEach((demoAccount) => {
+      const index = accounts.findIndex(
+        (account) =>
+          normalizeUsername(account.username) ===
+          normalizeUsername(demoAccount.username),
+      );
+
+      if (index === -1) {
+        accounts.push(demoAccount);
+      } else {
+        accounts[index] = {
+          ...accounts[index],
+          ...demoAccount,
+        };
+      }
+    });
+
+    localStorage.setItem("userAccounts", JSON.stringify(accounts));
+  } catch (error) {
+    console.error("Error loading user accounts:", error);
+  }
+
+  return accounts;
+}
+
+// Create demo accounts without duplicates
+getUserAccounts();
+
+// -------------------------------------
+// 7. Login
 // -------------------------------------
 
 if (loginForm) {
@@ -72,7 +216,7 @@ if (loginForm) {
     let currentUser = null;
 
     // -------------------------------------
-    // 5. Teacher Login
+    // 8. Teacher Login
     // -------------------------------------
 
     if (role === "teacher") {
@@ -81,7 +225,8 @@ if (loginForm) {
       const linkedTeacher = teachers.find(
         (teacher) =>
           teacher.status === "فعال" &&
-          teacher.loginUsername === username &&
+          normalizeUsername(teacher.loginUsername) ===
+            normalizeUsername(username) &&
           teacher.loginPassword === password,
       );
 
@@ -100,26 +245,19 @@ if (loginForm) {
     }
 
     // -------------------------------------
-    // 6. Student Login
+    // 9. Student Login
     // -------------------------------------
     else if (role === "student") {
       const students = getStorageData("students");
 
       const linkedStudent = students.find(
         (student) =>
-          student.loginUsername === username &&
-          student.loginPassword === password,
+          normalizeUsername(student.loginUsername) ===
+            normalizeUsername(username) && student.loginPassword === password,
       );
 
       if (!linkedStudent) {
         message.textContent = "نام کاربری یا رمز عبور زبان‌آموز صحیح نیست.";
-        return;
-      }
-
-      // Check Student Account Status
-      if (linkedStudent.status !== "فعال") {
-        message.textContent =
-          "حساب کاربری شما غیرفعال است. لطفاً با آموزشگاه تماس بگیرید.";
         return;
       }
 
@@ -145,14 +283,15 @@ if (loginForm) {
     }
 
     // -------------------------------------
-    // 7. Other Roles Login
+    // 10. Other Roles Login
     // -------------------------------------
     else {
-      const account = demoAccounts.find(
+      const account = getUserAccounts().find(
         (user) =>
-          user.username === username &&
+          normalizeUsername(user.username) === normalizeUsername(username) &&
           user.password === password &&
-          user.role === role,
+          user.role === role &&
+          user.status !== "غیرفعال",
       );
 
       if (!account) {
@@ -162,13 +301,14 @@ if (loginForm) {
 
       currentUser = {
         username: account.username,
+        fullName: account.fullName || account.username,
         role: account.role,
         loginTime: new Date().toISOString(),
       };
     }
 
     // -------------------------------------
-    // 8. Redirect
+    // 11. Validate Role & Redirect
     // -------------------------------------
 
     const targetPage = rolePages[role];
@@ -178,6 +318,10 @@ if (loginForm) {
       return;
     }
 
+    // -------------------------------------
+    // 12. Save Session
+    // -------------------------------------
+
     try {
       localStorage.setItem("currentUser", JSON.stringify(currentUser));
     } catch (error) {
@@ -185,6 +329,10 @@ if (loginForm) {
       message.textContent = "ذخیره اطلاعات ورود امکان‌پذیر نیست.";
       return;
     }
+
+    // -------------------------------------
+    // 13. Redirect
+    // -------------------------------------
 
     window.location.href = targetPage;
   });

@@ -3,7 +3,7 @@
 ===================================== */
 
 // -------------------------------------
-// Helpers
+// 1. Helpers
 // -------------------------------------
 
 const $ = (id) => document.getElementById(id);
@@ -29,11 +29,53 @@ function getTodayName() {
   }).format(new Date());
 }
 
+function getCurrentUser() {
+  try {
+    return JSON.parse(localStorage.getItem("currentUser")) || {};
+  } catch (error) {
+    return {};
+  }
+}
+
 // -------------------------------------
-// Statistics
+// 2. Dashboard Role
 // -------------------------------------
 
-function renderDashboardStats() {
+function isReception() {
+  return getCurrentUser().role === "reception";
+}
+
+// -------------------------------------
+// 3. Update Statistic Card
+// -------------------------------------
+
+function updateStatCard(id, titleText, descriptionText, value) {
+  const element = $(id);
+
+  if (!element) return;
+
+  element.textContent = formatNumber(value);
+
+  const card =
+    element.closest(".stats > *") || element.parentElement?.parentElement;
+
+  if (!card) return;
+
+  const title = card.querySelector("span");
+  const description = card.querySelector("small");
+
+  if (title) title.textContent = titleText;
+
+  if (description) {
+    description.textContent = descriptionText;
+  }
+}
+
+// -------------------------------------
+// 4. Management Statistics
+// -------------------------------------
+
+function renderManagementStats() {
   const students = getStorageData("students");
   const teachers = getStorageData("teachers");
   const courses = getStorageData("courses");
@@ -45,45 +87,114 @@ function renderDashboardStats() {
 
   const activeCourses = courses.filter((course) => course.status === "فعال");
 
+  const payments = getStorageData("payments");
+
   const remainingDebt = tuitions.reduce((sum, tuition) => {
     const amount = Number(tuition.amount) || 0;
-    const paid = Number(tuition.paid) || 0;
+
+    const recordedPayments = payments
+      .filter((payment) => String(payment.tuitionId) === String(tuition.id))
+      .reduce((paymentSum, payment) => {
+        const paid = Number(payment.amount);
+        return paymentSum + (Number.isFinite(paid) && paid > 0 ? paid : 0);
+      }, 0);
+
+    const paid = Math.max(Number(tuition.paid) || 0, recordedPayments);
 
     return sum + Math.max(0, amount - paid);
   }, 0);
 
-  if ($("statStudents")) {
-    $("statStudents").textContent = formatNumber(students.length);
-  }
+  updateStatCard(
+    "statStudents",
+    "کل زبان‌آموزان",
+    "تعداد پرونده‌های ثبت‌شده",
+    students.length,
+  );
 
-  if ($("statTeachers")) {
-    $("statTeachers").textContent = formatNumber(activeTeachers.length);
-  }
+  updateStatCard(
+    "statTeachers",
+    "اساتید فعال",
+    "تعداد اساتید مشغول به کار",
+    activeTeachers.length,
+  );
 
-  if ($("statCourses")) {
-    $("statCourses").textContent = formatNumber(activeCourses.length);
-  }
+  updateStatCard(
+    "statCourses",
+    "کلاس‌های فعال",
+    "تعداد کلاس‌های در حال برگزاری",
+    activeCourses.length,
+  );
 
-  if ($("statOverdue")) {
-    $("statOverdue").textContent = formatNumber(remainingDebt);
-  }
+  updateStatCard(
+    "statOverdue",
+    "مانده شهریه‌ها",
+    "مجموع بدهی باقی‌مانده زبان‌آموزان",
+    remainingDebt,
+  );
+}
 
-  const debtCard = $("statOverdue")?.parentElement;
+// -------------------------------------
+// 5. Reception Statistics
+// -------------------------------------
 
-  if (debtCard) {
-    const title = debtCard.querySelector("span");
-    const description = debtCard.querySelector("small");
+function renderReceptionStats() {
+  const students = getStorageData("students");
+  const placements = getStorageData("placements");
 
-    if (title) title.textContent = "مانده شهریه‌ها";
+  const waiting = students.filter(
+    (student) => student.status === "در انتظار تعیین سطح" || !student.status,
+  ).length;
 
-    if (description) {
-      description.textContent = "مجموع بدهی باقی‌مانده زبان‌آموزان";
-    }
+  const placed = students.filter(
+    (student) =>
+      student.level &&
+      student.level !== "تعیین‌نشده" &&
+      student.status === "تعیین سطح شده",
+  ).length;
+
+  updateStatCard(
+    "statStudents",
+    "کل زبان‌آموزان",
+    "تعداد پرونده‌های ثبت‌شده",
+    students.length,
+  );
+
+  updateStatCard(
+    "statTeachers",
+    "در انتظار تعیین سطح",
+    "زبان‌آموزان منتظر آزمون",
+    waiting,
+  );
+
+  updateStatCard(
+    "statCourses",
+    "آزمون‌های ثبت‌شده",
+    "تعداد کل آزمون‌های تعیین سطح",
+    placements.length,
+  );
+
+  updateStatCard(
+    "statOverdue",
+    "تعیین سطح‌شده‌ها",
+    "زبان‌آموزان دارای سطح مشخص",
+    placed,
+  );
+}
+
+// -------------------------------------
+// 6. Dashboard Statistics
+// -------------------------------------
+
+function renderDashboardStats() {
+  if (isReception()) {
+    renderReceptionStats();
+  } else {
+    renderManagementStats();
   }
 }
 
 // -------------------------------------
-// Recent Students
+// 7. Recent Students
 // -------------------------------------
 
 function renderRecentStudents() {
@@ -135,7 +246,7 @@ function renderRecentStudents() {
 }
 
 // -------------------------------------
-// Today's Classes
+// 8. Today's Classes
 // -------------------------------------
 
 function renderTodayClasses() {
@@ -192,27 +303,83 @@ function renderTodayClasses() {
 }
 
 // -------------------------------------
-// Initialize Dashboard
+// 9. Reception Quick Actions
 // -------------------------------------
+function updateReceptionQuickActions() {
+  if (!isReception()) return;
+
+  const actions = document.querySelectorAll(".quick-actions a");
+
+  actions.forEach((action) => {
+    const href = action.getAttribute("href") || "";
+    const title = action.querySelector("strong");
+    const description = action.querySelector("small");
+
+    if (href.includes("courses.html")) {
+      action.href = "pages/placement.html";
+
+      if (title) title.textContent = "تعیین سطح زبان‌آموز";
+      if (description) {
+        description.textContent = "ثبت و پیگیری درخواست تعیین سطح";
+      }
+    } else if (href.includes("finance.html")) {
+      action.href = "pages/enrollments.html";
+
+      if (title) title.textContent = "ثبت‌نام در کلاس";
+      if (description) {
+        description.textContent = "ثبت زبان‌آموز در کلاس موردنظر";
+      }
+    }
+  });
+}
+
+// -------------------------------------
+// 10. Initialize Dashboard
+// -------------------------------------
+
+function updateReceptionHeader() {
+  if (!isReception()) return;
+
+  const title = document.querySelector(".page-title h1");
+  const description = document.querySelector(".page-title p");
+
+  if (title) title.textContent = "داشبورد پذیرش";
+  if (description) {
+    description.textContent = "مدیریت پرونده‌ها و امور پذیرش زبان‌آموزان";
+  }
+}
 
 function initDashboard() {
   renderDashboardStats();
   renderRecentStudents();
   renderTodayClasses();
+  updateReceptionQuickActions();
+  updateReceptionHeader();
 }
 
-// Initial Load
+// -------------------------------------
+// 11. Initial Load
+// -------------------------------------
+
 document.addEventListener("DOMContentLoaded", initDashboard);
 
-// Update when another tab changes localStorage
+// -------------------------------------
+// 12. Storage Events
+// -------------------------------------
+
 window.addEventListener("storage", function (event) {
   if (
-    ["students", "teachers", "courses", "tuitions"].includes(event.key) ||
+    ["students", "teachers", "courses", "tuitions", "placements"].includes(
+      event.key,
+    ) ||
     event.key === null
   ) {
     initDashboard();
   }
 });
 
-// Update when data changes in the current tab
+// -------------------------------------
+// 13. Focus Update
+// -------------------------------------
+
 window.addEventListener("focus", initDashboard);

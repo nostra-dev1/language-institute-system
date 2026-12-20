@@ -27,6 +27,7 @@
           <a href="grades.html">نمرات و کارنامه</a>
           <a href="finance.html">امور مالی</a>
           <a href="notifications.html">اطلاع‌رسانی</a>
+          <a href="pages/users.html">مدیریت کاربران</a>
         </nav>
 
         <div class="sidebar-footer">
@@ -38,7 +39,7 @@
         <header class="topbar">
           <div class="page-title">
             <h1>تعیین سطح زبان‌آموزان</h1>
-            <p>ثبت و مدیریت نتایج آزمون تعیین سطح</p>
+            <p>ثبت درخواست و مدیریت نتایج تعیین سطح</p>
           </div>
 
           <div class="header-actions">
@@ -55,9 +56,9 @@
 
         <section class="stats">
           <div class="stat-card">
-            <span>در انتظار آزمون</span>
+            <span>درخواست‌های در انتظار</span>
             <h2 id="waitingCount">۰</h2>
-            <small>زبان‌آموزان تعیین سطح نشده</small>
+            <small>درخواست‌های تعیین سطح ثبت‌شده</small>
           </div>
 
           <div class="stat-card">
@@ -73,12 +74,94 @@
           </div>
         </section>
 
+        <!-- Reception: Placement Request -->
+        <section class="content-section" id="requestSection">
+          <div class="section-header">
+            <div>
+              <h2>ثبت درخواست تعیین سطح</h2>
+              <p class="section-description">
+                درخواست تعیین سطح زبان‌آموز را ثبت کنید.
+              </p>
+            </div>
+          </div>
+
+          <form id="requestForm">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="requestStudent">انتخاب زبان‌آموز *</label>
+                <select id="requestStudent" required>
+                  <option value="">انتخاب کنید</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="requestDate">تاریخ درخواست *</label>
+                <input type="date" id="requestDate" required />
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="requestType">نوع درخواست *</label>
+                <select id="requestType" required>
+                  <option value="">انتخاب کنید</option>
+                  <option value="حضوری">حضوری</option>
+                  <option value="آنلاین">آنلاین</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="requestNotes">توضیحات</label>
+                <input
+                  type="text"
+                  id="requestNotes"
+                  placeholder="توضیحات تکمیلی"
+                />
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="reset" class="cancel-btn">پاک کردن فرم</button>
+              <button type="submit" class="primary-btn">ثبت درخواست</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Placement Requests Table -->
         <section class="content-section">
           <div class="section-header">
             <div>
-              <h2>ثبت آزمون تعیین سطح</h2>
+              <h2>درخواست‌های تعیین سطح</h2>
               <p class="section-description">
-                اطلاعات آزمون و نتیجه ارزیابی را وارد کنید.
+                وضعیت درخواست‌های ثبت‌شده زبان‌آموزان
+              </p>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>زبان‌آموز</th>
+                  <th>شماره پرونده</th>
+                  <th>تاریخ درخواست</th>
+                  <th>نوع درخواست</th>
+                  <th>توضیحات</th>
+                  <th>وضعیت</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTable"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Academic and Manager: Exam Result -->
+        <section class="content-section" id="examSection">
+          <div class="section-header">
+            <div>
+              <h2>ثبت نتیجه آزمون تعیین سطح</h2>
+              <p class="section-description">
+                نتیجه نهایی آزمون زبان‌آموز را ثبت کنید.
               </p>
             </div>
           </div>
@@ -124,7 +207,7 @@
 
             <div class="form-row">
               <div class="form-group">
-                <label for="assignedLevel">سطح پیشنهادی *</label>
+                <label for="assignedLevel">سطح نهایی *</label>
                 <select id="assignedLevel" required>
                   <option value="">انتخاب سطح</option>
                   <option value="A1">A1 - Beginner</option>
@@ -163,6 +246,7 @@
           </form>
         </section>
 
+        <!-- Exam History -->
         <section class="content-section">
           <div class="section-header">
             <div>
@@ -189,6 +273,7 @@
         </section>
       </main>
     </div>
+
     <script src="../JS/access.js"></script>
     <script src="../JS/app.js"></script>
     <script src="../JS/placement.js"></script>

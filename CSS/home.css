@@ -134,6 +134,12 @@
   background: none;
   font-size: 25px;
   cursor: pointer;
+  color: #171717;
+  padding: 6px;
+}
+.menu-toggle:focus-visible {
+  outline: 2px solid #d00024;
+  outline-offset: 4px;
 }
 
 /* Hero */
@@ -798,6 +804,18 @@
 @media (max-width: 430px) {
   .container {
     width: calc(100% - 30px);
+    .hero-content h1 {
+      font-size: 36px;
+    }
+
+    .hero-art {
+      transform: scale(0.82);
+      transform-origin: center;
+    }
+
+    .header-actions .btn {
+      padding: 9px 10px;
+    }
   }
 
   .highlights-grid,
@@ -819,5 +837,14 @@
 
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .home-page *,
+    .home-page *::before,
+    .home-page *::after {
+      scroll-behavior: auto !important;
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }

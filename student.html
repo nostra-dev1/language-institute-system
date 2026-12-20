@@ -35,6 +35,7 @@
           <a href="#attendance">✓ حضور و غیاب</a>
           <a href="#grades">▤ نمرات من</a>
           <a href="#notifications">♧ اطلاعیه‌ها</a>
+          <a href="#finance">▤ امور مالی</a>
         </nav>
 
         <button class="student-logout" id="studentLogout">خروج از حساب</button>
@@ -75,8 +76,27 @@
               <strong id="myNotificationCount">۰</strong>
             </div>
           </div>
-        </section>
 
+          <div class="student-stats">
+            <div class="student-stat">
+              <span>مجموع شهریه</span>
+              <strong id="dashboardTotalTuition">۰ تومان</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>مجموع پرداختی</span>
+              <strong id="dashboardTotalPaid">۰ تومان</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>مانده بدهی</span>
+              <strong id="dashboardTotalDebt">۰ تومان</strong>
+            </div>
+          </div>
+          <div class="student-panel" id="dashboardFinanceMessage">
+            <p>وضعیت مالی شما هنوز مشخص نشده است.</p>
+          </div>
+        </section>
         <!-- Profile -->
         <section id="profile" class="student-section">
           <div class="student-section-heading">
@@ -253,6 +273,82 @@
           </div>
         </section>
 
+        <!-- Finance -->
+        <section id="finance" class="student-section">
+          <div class="student-section-heading">
+            <h2>امور مالی من</h2>
+          </div>
+
+          <div class="student-stats">
+            <div class="student-stat">
+              <span>مجموع شهریه</span>
+              <strong id="myTotalTuition">۰</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>مبلغ پرداخت‌شده</span>
+              <strong id="myTotalPaid">۰</strong>
+            </div>
+
+            <div class="student-stat">
+              <span>مانده بدهی</span>
+              <strong id="myTotalDebt">۰</strong>
+            </div>
+          </div>
+
+          <div class="student-panel">
+            <h3>شهریه کلاس‌های من</h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>نام کلاس</th>
+                    <th>مبلغ شهریه</th>
+                    <th>پرداخت‌شده</th>
+                    <th>مانده</th>
+                    <th>وضعیت</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myTuitionTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      پرونده مالی ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="student-panel">
+            <h3>سوابق پرداخت من</h3>
+
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>کد پیگیری</th>
+                    <th>مبلغ</th>
+                    <th>روش پرداخت</th>
+                    <th>تاریخ</th>
+                    <th>توضیحات</th>
+                  </tr>
+                </thead>
+
+                <tbody id="myPaymentsTable">
+                  <tr>
+                    <td colspan="5" class="empty-message">
+                      پرداختی ثبت نشده است.
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
         <!-- Notifications -->
         <section id="notifications" class="student-section">
           <div class="student-section-heading">
@@ -265,7 +361,7 @@
         </section>
       </main>
     </div>
-
+    <script src="JS/demo-data.js"></script>
     <script src="JS/student-access.js"></script>
     <script src="JS/student-panel.js"></script>
   </body>

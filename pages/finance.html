@@ -26,6 +26,7 @@
           <a href="grades.html">نمرات و کارنامه</a>
           <a href="finance.html" class="active">امور مالی</a>
           <a href="notifications.html">اطلاع‌رسانی</a>
+          <a href="pages/users.html">مدیریت کاربران</a>
         </nav>
         <div class="sidebar-footer">Lingua Management System</div>
       </aside>
@@ -221,6 +222,68 @@
           </div>
           <p id="emptyPayments" class="empty-message">
             هنوز پرداختی ثبت نشده است.
+          </p>
+        </section>
+
+        <!-- Financial Reports -->
+        <section class="content-section" id="financeReports">
+          <div class="section-header">
+            <h2>گزارش‌های مالی</h2>
+            <span id="reportMonth"></span>
+          </div>
+
+          <section class="stats">
+            <div class="stat-card">
+              <span>درآمد ماه جاری</span>
+              <h2 id="monthlyIncome">۰</h2>
+              <small>مجموع پرداخت‌های این ماه</small>
+            </div>
+          </section>
+
+          <div class="section-header">
+            <h2>درآمد به تفکیک کلاس</h2>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام کلاس</th>
+                  <th>مجموع شهریه</th>
+                  <th>مجموع دریافتی</th>
+                  <th>مانده بدهی</th>
+                </tr>
+              </thead>
+              <tbody id="incomeByClassTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyClassReports" class="empty-message">
+            اطلاعات مالی برای گزارش کلاس‌ها وجود ندارد.
+          </p>
+
+          <div class="section-header">
+            <h2>گزارش زبان‌آموزان بدهکار</h2>
+          </div>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>نام زبان‌آموز</th>
+                  <th>شماره پرونده</th>
+                  <th>نام کلاس</th>
+                  <th>شهریه کل</th>
+                  <th>پرداخت‌شده</th>
+                  <th>مانده بدهی</th>
+                </tr>
+              </thead>
+              <tbody id="debtorsTable"></tbody>
+            </table>
+          </div>
+
+          <p id="emptyDebtors" class="empty-message">
+            زبان‌آموز بدهکاری وجود ندارد.
           </p>
         </section>
       </main>

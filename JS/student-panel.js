@@ -32,6 +32,8 @@ let courses = getStorageData("courses");
 let attendance = getStorageData("attendance");
 let grades = getStorageData("grades");
 let notifications = getStorageData("notifications");
+let tuitions = getStorageData("tuitions");
+let payments = getStorageData("payments");
 
 let student = null;
 
@@ -76,6 +78,8 @@ function refreshData() {
   attendance = getStorageData("attendance");
   grades = getStorageData("grades");
   notifications = getStorageData("notifications");
+  tuitions = getStorageData("tuitions");
+  payments = getStorageData("payments");
 
   if (currentUser.role !== "student") {
     student = null;
@@ -434,7 +438,182 @@ function showGrades() {
 }
 
 // -------------------------------------
-// 8. Notifications
+// 8. Student Finance
+// -------------------------------------
+
+function isMyTuition(tuition) {
+  if (!student || !tuition) return false;
+
+  if (tuition.studentId) {
+    return String(tuition.studentId) === String(student.id);
+  }
+
+  return String(tuition.fileNumber) === String(student.fileNumber);
+}
+
+function getMyTuitions() {
+  return tuitions.filter(isMyTuition);
+}
+
+function getTuitionPaidAmount(tuition) {
+  const recordedPayments = payments
+    .filter((payment) => String(payment.tuitionId) === String(tuition.id))
+    .reduce((sum, payment) => {
+      const amount = Number(payment.amount);
+
+      return sum + (Number.isFinite(amount) && amount > 0 ? amount : 0);
+    }, 0);
+
+  return Math.max(Number(tuition.paid) || 0, recordedPayments);
+}
+
+function formatMoney(value) {
+  return `${formatNumber(value)} تومان`;
+}
+
+function showFinance() {
+  if (!student) return;
+
+  tuitions = getStorageData("tuitions");
+  payments = getStorageData("payments");
+
+  const tuitionTable = $("myTuitionTable");
+  const paymentsTable = $("myPaymentsTable");
+
+  if (!tuitionTable || !paymentsTable) return;
+
+  const myTuitions = getMyTuitions();
+
+  tuitionTable.innerHTML = "";
+  paymentsTable.innerHTML = "";
+
+  let totalTuition = 0;
+  let totalPaid = 0;
+  let totalDebt = 0;
+
+  const myTuitionIds = new Set();
+
+  myTuitions.forEach((tuition) => {
+    const amount = Number(tuition.amount) || 0;
+    const paid = getTuitionPaidAmount(tuition);
+    const remaining = Math.max(0, amount - paid);
+
+    totalTuition += amount;
+    totalPaid += paid;
+    totalDebt += remaining;
+
+    myTuitionIds.add(String(tuition.id));
+
+    const row = document.createElement("tr");
+
+    const values = [
+      tuition.courseName || "-",
+      formatMoney(amount),
+      formatMoney(paid),
+      formatMoney(remaining),
+      remaining === 0 ? "تسویه‌شده" : "بدهکار",
+    ];
+
+    values.forEach((value, index) => {
+      const cell = document.createElement("td");
+
+      cell.textContent = value;
+
+      if (index === 4) {
+        cell.className = remaining === 0 ? "grade-passed" : "grade-pending";
+      }
+
+      row.appendChild(cell);
+    });
+
+    tuitionTable.appendChild(row);
+  });
+  // Dashboard Financial Message
+  const financeMessage = $("dashboardFinanceMessage");
+
+  if (financeMessage) {
+    if (!myTuitions.length) {
+      financeMessage.innerHTML = `
+      <p>هنوز وضعیت مالی برای شما ثبت نشده است.</p>
+    `;
+    } else if (totalDebt === 0) {
+      financeMessage.innerHTML = `
+      <p>وضعیت مالی شما تسویه شده است.</p>
+    `;
+    } else {
+      financeMessage.innerHTML = `
+      <p>برای مشاهده جزئیات بدهی به بخش امور مالی مراجعه کنید.</p>
+    `;
+    }
+  }
+  if (!myTuitions.length) {
+    tuitionTable.innerHTML = emptyRow(
+      5,
+      "هنوز پرونده مالی برای شما ثبت نشده است.",
+    );
+  }
+
+  // Financial statistics
+  if ($("myTotalTuition")) {
+    $("myTotalTuition").textContent = formatMoney(totalTuition);
+  }
+
+  if ($("myTotalPaid")) {
+    $("myTotalPaid").textContent = formatMoney(totalPaid);
+  }
+
+  if ($("myTotalDebt")) {
+    $("myTotalDebt").textContent = formatMoney(totalDebt);
+  }
+  // Dashboard Financial Statistics
+  if ($("dashboardTotalTuition")) {
+    $("dashboardTotalTuition").textContent = formatMoney(totalTuition);
+  }
+
+  if ($("dashboardTotalPaid")) {
+    $("dashboardTotalPaid").textContent = formatMoney(totalPaid);
+  }
+
+  if ($("dashboardTotalDebt")) {
+    $("dashboardTotalDebt").textContent = formatMoney(totalDebt);
+  }
+
+  // Only payments belonging to this student's tuition records
+  const myPayments = payments
+    .filter((payment) => myTuitionIds.has(String(payment.tuitionId)))
+    .slice()
+    .reverse();
+
+  myPayments.forEach((payment) => {
+    const row = document.createElement("tr");
+
+    const values = [
+      payment.trackingCode || "-",
+      formatMoney(payment.amount),
+      payment.method || "-",
+      payment.date || "-",
+      payment.description || "-",
+    ];
+
+    values.forEach((value) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    });
+
+    paymentsTable.appendChild(row);
+  });
+
+  if (!myPayments.length) {
+    paymentsTable.innerHTML = emptyRow(
+      5,
+      "هنوز پرداختی برای شما ثبت نشده است.",
+    );
+  }
+}
+
+// -------------------------------------
+// 9. Notifications
 // -------------------------------------
 
 function showNotifications() {
@@ -573,7 +752,9 @@ window.addEventListener("storage", function (event) {
     event.key === "notifications" ||
     event.key === "enrollments" ||
     event.key === "courses" ||
-    event.key === "students"
+    event.key === "students" ||
+    event.key === "tuitions" ||
+    event.key === "payments"
   ) {
     refreshData();
 
@@ -581,6 +762,7 @@ window.addEventListener("storage", function (event) {
     showClasses();
     showAttendance();
     showGrades();
+    showFinance();
     showNotifications();
   }
 });
@@ -599,6 +781,7 @@ function initStudentPanel() {
   showClasses();
   showAttendance();
   showGrades();
+  showFinance();
   showNotifications();
 
   setupLogout();
